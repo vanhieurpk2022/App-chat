@@ -13,6 +13,7 @@ export interface ChatTemp {
     highlightId: number | null;
     highlightKeyWord: string | null;
     isOnline: boolean;
+    isAccountExists: boolean | null;
 }
 const initialState: ChatTemp = {
     UserListHoder: [],
@@ -24,6 +25,7 @@ const initialState: ChatTemp = {
     highlightId: null,
     highlightKeyWord: null,
     isOnline: false,
+    isAccountExists: false,
 }
 
 const chatSlice = createSlice({
@@ -31,15 +33,30 @@ const chatSlice = createSlice({
     initialState,
     reducers: {
         setUsers: (state, action: PayloadAction<UserList[]>) => {
-            state.UserListHoder = action.payload.map(user => ({
-                userList: user,
-                mes: null,
-                actionTime: "",
-                unReadCount: 0,
-            }));
+            const incoming = new Map(action.payload.map((u) => [u.name, u]));
+
+            // Cuộc trò chuyện đã có: giữ nguyên toàn bộ (mes, actionTime, unReadCount, thứ tự)
+            const kept = state.UserListHoder.filter((h) => incoming.has(h.userList.name));
+
+            // Cuộc trò chuyện mới mà client chưa có: tạo mặc định
+            const keptNames = new Set(kept.map((h) => h.userList.name));
+            const added = action.payload
+                .filter((u) => !keptNames.has(u.name))
+                .map((user) => ({
+                    userList: user,
+                    mes: null,
+                    actionTime: "",
+                    unReadCount: 0,
+                }));
+
+            state.UserListHoder = [...added, ...kept];
         },
         selectChat: (state, action: PayloadAction<string | null>) => {
             state.selectedUser = action.payload;
+            if (state.selectedUser !== action.payload) {
+                state.isOnline = false;
+            }
+            state.isOnline = false;
             state.chatMess = [];
             state.isLoading = true;
 
@@ -147,11 +164,14 @@ const chatSlice = createSlice({
         removeRoom: (state) => {
             if (!state.chatRoom) return;
             state.UserListHoder = state.UserListHoder.filter((prev) => prev.userList.name !== state.selectedUser);
+        },
+        setAccountExists: (state, action: PayloadAction<boolean | null>) => {
+            state.isAccountExists = action.payload;
         }
     }
 })
 
 
-export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom } = chatSlice.actions;
+export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists } = chatSlice.actions;
 export default chatSlice.reducer;
 

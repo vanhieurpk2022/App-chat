@@ -1,5 +1,6 @@
 import { wssEvent } from "../model/webSocketUrl";
 import { loginFailed, loginSuccess, logout } from "../store/authSlice";
+import { setAccountExists, setOnline } from "../store/chatSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -24,8 +25,7 @@ export function AuthSocketHandler(dispatch: AppDispatch) {
 
         chatSocket.on(wssEvent.RE_LOGIN, () => {
             // RE LOGIN
-        }),
-
+        })
 
     ]
     return () => offs.forEach((off) => off());

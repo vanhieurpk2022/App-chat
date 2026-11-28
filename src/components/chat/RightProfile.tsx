@@ -4,11 +4,6 @@ import "../../css/RightProfile.css"
 import { ShowMember } from "../utils/ShowMember";
 import { useEffect, useState } from "react";
 import type { ChatPeopleFormat } from "../../model/Message";
-import SearchMessage from "./SearchMessage";
-import { chatSocket } from "../../wss/ChatWebSocket";
-import { wssEvent } from "../../model/webSocketUrl";
-import { useDispatch } from "react-redux";
-import { selectChat } from "../../store/chatSlice";
 
 interface RightProfile {
     isRoom: boolean;
@@ -129,23 +124,25 @@ export default function RightProfile({ isRoom, countNumber = 0, title, chatRoom,
                 <>
                     <div className="modal fade show d-block" tabIndex={-1} onClick={onChangeModal}>
                         <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
-                            <div className="modal-content">
-                                <div className="modal-header">
-                                    <h5 className="modal-title">Xác nhận rời phòng</h5>
+                            <div className="modal-content border-0 shadow-lg rounded-4 p-2">
+                                <div className="modal-header border-0 pb-0">
+                                    <h5 className="modal-title fw-bold">Xác nhận rời phòng</h5>
                                     <button type="button" className="btn-close" aria-label="Close" onClick={onChangeModal} />
                                 </div>
+
                                 <div className="modal-body">
-                                    Bạn chắc chắn muốn rời phòng.
+                                    <p className="text-secondary mb-3">Bạn chắc chắn muốn rời phòng này?</p>
                                 </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-danger" onClick={onComfirm}>Rời phòng</button>
-                                    <button type="button" className="btn btn-secondary" onClick={onChangeModal}>Quay lại</button>
+
+                                <div className="modal-footer border-0 pt-0">
+                                    <button type="button" className="btn btn-danger px-4 rounded-3 fw-semibold" onClick={onComfirm}> Rời phòng</button>
+                                    <button type="button" className="btn btn-light px-4 rounded-3 fw-semibold" onClick={onChangeModal}>  Quay lại</button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div className="modal-backdrop fade show" />
+                    <div className="modal-backdrop fade show opacity-25" />
                 </>
             }
 

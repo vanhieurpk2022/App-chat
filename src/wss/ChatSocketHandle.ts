@@ -1,6 +1,6 @@
 import { nowString } from "../model/formatTime";
 import { wssEvent } from "../model/webSocketUrl";
-import { getNewMessage, selectChat, setOnline, setPeopleMessage, setRoomMessage, setUsers, removeRoom } from "../store/chatSlice";
+import { getNewMessage, selectChat, setPeopleMessage, setRoomMessage, setUsers, removeRoom, setOnline, setAccountExists } from "../store/chatSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -27,17 +27,23 @@ export function ChatSocketHandle(dispatch: AppDispatch) {
                 dispatch(getNewMessage({ ...msg.data, createAt: nowString() }))
             }
         }),
-        chatSocket.on(wssEvent.CHECK_USER_ONLINE, (msg) => {
-            if (msg.status === "success") {
-                dispatch(setOnline(msg.data.status));
-            }
-        }),
         chatSocket.on(wssEvent.OUT_ROOM, (msg) => {
             if (msg.status === "success") {
-                dispatch(selectChat(null));
                 dispatch(removeRoom());
+                dispatch(selectChat(null));
+            }
+        }),
+        chatSocket.on(wssEvent.CHECK_USER_ONLINE, (msg) => {
+            if (msg.status === "success") {
+                dispatch(setOnline(msg.data?.status));
+            }
+        }),
+        chatSocket.on(wssEvent.CHECK_USER_EXITS, (msg) => {
+            if (msg.status === "success") {
+                dispatch(setAccountExists(msg.data?.status));
             }
         })
+
 
 
     ]

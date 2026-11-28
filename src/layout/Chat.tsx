@@ -10,10 +10,8 @@ import users from "../assets/Users.svg"
 import user from "../assets/User.svg"
 import NotifyDisconnect from "../components/chat/NotifyDisconnect";
 import RightSearch from "../components/chat/RightSearch";
-import { isFile, isUrl } from "../model/EncodingEmoji";
-import { chatSocket } from "../wss/ChatWebSocket";
-import { wssEvent } from "../model/webSocketUrl";
-import { selectChat, setRoomMessage } from "../store/chatSlice";
+
+import { roomService } from "../services/roomService";
 
 export default function Chat() {
     const [rightProfile, setRightProfile] = useState<"profile" | "search" | null>(null);
@@ -37,9 +35,7 @@ export default function Chat() {
     };
 
     const handleOutRoom = (nameRoom: string) => {
-        chatSocket.send(wssEvent.OUT_ROOM, {
-            name: nameRoom
-        })
+        roomService.outRoom(nameRoom);
         setShowModal(false);
     }
 

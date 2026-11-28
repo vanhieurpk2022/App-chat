@@ -11,7 +11,7 @@ export const wssEvent = {
     CHAT_ROOM_CHAT_MES: "GET_ROOM_CHAT_MES",
     SEND_CHAT: "SEND_CHAT",
     CHECK_USER_ONLINE: "CHECK_USER_ONLINE",
-    CHECK_USER_EXITS: "CHECK_USER_EXITS"
+    CHECK_USER_EXITS: "CHECK_USER_EXIST"
 }
 
-// check user online và check user exits: ON khác url
+// check user online và check user exits: ON khác url   

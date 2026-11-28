@@ -1,7 +1,7 @@
 import { use, useEffect, useState } from "react";
 import Card from "../utils/Card";
 import ChatListPanelHeader from "../utils/ChatListPanelHeader";
-import { userSend } from "../../services/userService";
+import { userService } from "../../services/userService";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store/store";
 import { chatService } from "../../services/chatService";
@@ -21,11 +21,10 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
 
     useEffect(() => {
         if (authUser) {
-            userSend.getUserList();
+            userService.getUserList();
         }
 
-
-    }, [authUser, UserListHoder])
+    }, [authUser])
 
     const handleSelectUser = (userName: string) => {
         dispatch(selectChat(userName));

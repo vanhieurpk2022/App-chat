@@ -8,16 +8,12 @@ import { chatService } from "../../services/chatService";
 import { addOwnerMessage, setOnline } from "../../store/chatSlice";
 import { formatClock, formatTime, nowString } from "../../model/formatTime";
 import { decodeEmoji, encodeEmoji, isEmojiOnly, isFile, isUrl } from "../../model/EncodingEmoji";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import FilePreviewItem from "../utils/FilePreviewItem";
 import { cloudinaryService } from "../../services/cloudinaryService";
 import MessageContent from "../utils/MessageContent ";
 import send from "../../assets/send.svg"
 import userImg from "../../assets/User.svg"
-import Highlighter from "react-highlight-words";
-import { chatSocket } from "../../wss/ChatWebSocket";
-import { wssEvent } from "../../model/webSocketUrl";
+import { userService } from "../../services/userService"
 
 interface ChatMainProps {
     title?: string | null;
@@ -39,7 +35,6 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     const { isLoading, selectedUser, highlightId, highlightKeyWord, isOnline } = useSelector((state: RootState) => state.chat);
     const user = useSelector((state: RootState) => state.auth.user);
 
-    console.log(isOnline)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const MAX_FILE = 10;
     const [selectedFile, setSelectedFile] = useState<File[]>([]);
@@ -47,8 +42,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
 
     useEffect(() => {
         if (isRoom || !selectedUser) return;
-        dispatch(setOnline(false));
-        chatSocket.send(wssEvent.CHECK_USER_ONLINE, { user: selectedUser });
+        userService.checkUserOnline(selectedUser);
     }, [selectedUser, isRoom]);
 
     useEffect(() => {
@@ -60,6 +54,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
         document.getElementById(`msg-${highlightId}`)
             ?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, [highlightId]);
+
 
     const handleEmojiPicker = (emojiData: EmojiClickData) => {
         setInputMessage((prev) => prev + emojiData.emoji)
@@ -132,7 +127,6 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
         setSelectedFile((prev) => [...prev, ...newFiles].slice(0, MAX_FILE));
         e.target.value = "";
     }
-
 
     const removeFile = (index: number) => {
         setSelectedFile((prev) => prev.filter((_, i) => i !== index));

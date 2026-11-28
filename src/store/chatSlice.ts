@@ -33,23 +33,12 @@ const chatSlice = createSlice({
     initialState,
     reducers: {
         setUsers: (state, action: PayloadAction<UserList[]>) => {
-            const incoming = new Map(action.payload.map((u) => [u.name, u]));
-
-            // Cuộc trò chuyện đã có: giữ nguyên toàn bộ (mes, actionTime, unReadCount, thứ tự)
-            const kept = state.UserListHoder.filter((h) => incoming.has(h.userList.name));
-
-            // Cuộc trò chuyện mới mà client chưa có: tạo mặc định
-            const keptNames = new Set(kept.map((h) => h.userList.name));
-            const added = action.payload
-                .filter((u) => !keptNames.has(u.name))
-                .map((user) => ({
-                    userList: user,
-                    mes: null,
-                    actionTime: "",
-                    unReadCount: 0,
-                }));
-
-            state.UserListHoder = [...added, ...kept];
+            state.UserListHoder = action.payload.map(user => ({
+                userList: user,
+                mes: null,
+                actionTime: "",
+                unReadCount: 0,
+            }));
         },
         selectChat: (state, action: PayloadAction<string | null>) => {
             state.selectedUser = action.payload;

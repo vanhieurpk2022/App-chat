@@ -1,6 +1,6 @@
 import { nowString } from "../model/formatTime";
 import { wssEvent } from "../model/webSocketUrl";
-import { getNewMessage, selectChat, setPeopleMessage, setRoomMessage, setUsers, removeRoom, setOnline, setAccountExists, setJoinRoom, setCreateRoom } from "../store/chatSlice";
+import { getNewMessage, selectChat, setPeopleMessage, setRoomMessage, setUsers, removeRoom, setOnline, setAccountExists, setJoinRoom, setCreateRoom, setError } from "../store/chatSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -31,6 +31,8 @@ export function ChatSocketHandle(dispatch: AppDispatch) {
             if (msg.status === "success") {
                 dispatch(removeRoom());
                 dispatch(selectChat(null));
+            } else {
+                dispatch(setError("Bạn là chủ phòng, không thể rời khỏi phòng."))
             }
         }),
         chatSocket.on(wssEvent.CHECK_USER_ONLINE, (msg) => {

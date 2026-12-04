@@ -15,7 +15,7 @@ import { roomService } from "../services/roomService";
 
 export default function Chat() {
     const [rightProfile, setRightProfile] = useState<"profile" | "search" | null>(null);
-    const { isRoom, chatRoom, chatMess, selectedUser } = useSelector((s: RootState) => s.chat);
+    const { isRoom, chatRoom, chatMess, selectedUser, error } = useSelector((s: RootState) => s.chat);
     const [showModal, setShowModal] = useState(false);
 
     const view = isRoom
@@ -25,6 +25,11 @@ export default function Chat() {
     useEffect(() => {
         setRightProfile(null);
     }, [view.title, isRoom]);
+
+    useEffect(() => {
+        if (!error) return;
+
+    }, [error])
 
     const toggleProfile = () => {
         setRightProfile((prev) => (prev === "profile" ? null : "profile"));

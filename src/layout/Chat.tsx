@@ -10,10 +10,12 @@ import users from "../assets/Users.svg"
 import user from "../assets/User.svg"
 import NotifyDisconnect from "../components/chat/NotifyDisconnect";
 import RightSearch from "../components/chat/RightSearch";
-
+import { toast } from "sonner";
 import { roomService } from "../services/roomService";
+import { setError } from "../store/chatSlice";
 
 export default function Chat() {
+    const dispatch = useDispatch();
     const [rightProfile, setRightProfile] = useState<"profile" | "search" | null>(null);
     const { isRoom, chatRoom, chatMess, selectedUser, error } = useSelector((s: RootState) => s.chat);
     const [showModal, setShowModal] = useState(false);
@@ -28,7 +30,8 @@ export default function Chat() {
 
     useEffect(() => {
         if (!error) return;
-
+        toast.error(error);
+        dispatch(setError(null));
     }, [error])
 
     const toggleProfile = () => {

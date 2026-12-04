@@ -12,6 +12,7 @@ import { AuthSocketHandler } from './wss/AuthSocketHandler';
 import { authService } from './services/authService';
 import AuthLayout from './components/auth/AuthLayout';
 import SettingsLayout from './components/settings/SettingsLayout';
+import { Toaster } from "sonner";
 
 function App() {
     const dispatch = useDispatch<AppDispatch>();
@@ -29,6 +30,7 @@ function App() {
     }, [dispatch])
     return (
         <div id="app-container">
+            <Toaster position="top-right" richColors />
             <Routes>
                 <Route path="/chat" element={<Chat />} />
 

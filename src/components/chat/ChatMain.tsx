@@ -32,7 +32,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     const [showEmoji, setEmoij] = useState(false);
     const [inputMessage, setInputMessage] = useState<string>("");
     const bottomRef = useRef<HTMLDivElement>(null);
-    const { isLoading, selectedUser, highlightId, highlightKeyWord, isOnline } = useSelector((state: RootState) => state.chat);
+    const { isLoading, selectedUser, highlightId, highlightKeyWord, isOnline, error } = useSelector((state: RootState) => state.chat);
     const user = useSelector((state: RootState) => state.auth.user);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -225,9 +225,12 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                                     <div className={`bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ maxWidth: "calc(60% - 48px)" }}>
                                         <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
                                     </div>
-                                    {isLastOfGroup && (
+                                    {error !== null ? (<span className="text-danger mt-1" style={{ fontSize: "0.75rem" }}>
+                                        Xảy ra lỗi
+                                    </span>) : (isLastOfGroup && (
                                         <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
-                                    )}
+                                    ))}
+
                                 </div>
                             );
                         }

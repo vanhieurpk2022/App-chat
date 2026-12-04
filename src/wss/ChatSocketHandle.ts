@@ -14,11 +14,15 @@ export function ChatSocketHandle(dispatch: AppDispatch) {
         chatSocket.on(wssEvent.CHAT_PEOPLE_GET_MES, (msg) => {
             if (msg.status === "success") {
                 dispatch(setPeopleMessage(msg.data));
+            } else {
+                dispatch(setError("Không gửi được tin"));
             }
         }),
         chatSocket.on(wssEvent.CHAT_ROOM_CHAT_MES, (msg) => {
             if (msg.status === "success") {
                 dispatch(setRoomMessage(msg.data))
+            } else {
+                dispatch(setError("Không gửi được tin"));
             }
         }),
         // lắng nghe người khác gửi tin nhắn đến

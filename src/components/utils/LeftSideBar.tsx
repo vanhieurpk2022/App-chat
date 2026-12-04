@@ -29,12 +29,12 @@ interface LeftSideBarProps {
 }
 
 export default function LeftSideBar({
-                                        isChat = false,
-                                        isUser = false,
-                                        isFolder = false,
-                                        isBookMark = false,
-                                        isSettings = false
-                                    }: LeftSideBarProps) {
+    isChat = false,
+    isUser = false,
+    isFolder = false,
+    isBookMark = false,
+    isSettings = false
+}: LeftSideBarProps) {
     const [showLogoutModal, setShowLogoutModal] = useState(false);
 
     const dispatch = useDispatch();

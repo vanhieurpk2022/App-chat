@@ -1,7 +1,7 @@
 import { wssEvent } from "../model/webSocketUrl";
 import { chatSocket } from "../wss/ChatWebSocket";
 
-export const userSend = {
+export const userService = {
     checkUserOnline: (user: string) => {
         chatSocket.send(wssEvent.CHECK_USER_ONLINE, { user });
     },

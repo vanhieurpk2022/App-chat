@@ -10,49 +10,55 @@ interface RightProfile {
     countNumber?: number;
     title: string;
     chatRoom?: ChatPeopleFormat | null;
+    roomImg: string;
+    userImg: string;
+    onSearchMsg: boolean;
+    onChangeModal: () => void,
+    onComfirm: () => void,
+    onShowModal: boolean;
 }
 
-export default function RightProfile({ isRoom, countNumber = 0, title, chatRoom }: RightProfile) {
+export default function RightProfile({ isRoom, countNumber = 0, title, chatRoom, roomImg, userImg, onChangeModal, onComfirm, onShowModal }: RightProfile) {
     const [showMember, setShowMember] = useState(false);
 
     const handleShowMember = () => {
         setShowMember(true)
     }
 
-    useEffect(() => {
-        setShowMember(false);
-    }, [title, isRoom]);
+
+
     return (
         <div className="d-flex flex-column h-100 bg-white">
             <div className="d-flex flex-row align-items-center">
-                {showMember && isRoom ? <>
-                    <div onClick={() => setShowMember(false)} className="btn btn-custom">
-                        <ChevronLeft size={24} />
-                    </div>
+                {
+                    showMember && isRoom ? <>
+                        <div onClick={() => setShowMember(false)} className="btn btn-custom">
+                            <ChevronLeft size={24} />
+                        </div>
 
-                    <span className="m-auto fw-semibold fs-5 d-flex align-items-center justify-content-center" style={{ height: 76 }}>
-                        Thành viên
-                    </span>
-                </>
-                    :
-                    <span className="m-auto fw-semibold fs-5 d-flex align-items-center justify-content-center" style={{ height: 76 }}>
-                        Thông tin liên hệ
-                    </span>
+                        <span className="m-auto fw-semibold fs-5 d-flex align-items-center justify-content-center" style={{ height: 76 }}>
+                            Thành viên
+                        </span>
+                    </>
+                        :
+                        <span className="m-auto fw-semibold fs-5 d-flex align-items-center justify-content-center" style={{ height: 76 }}>
+                            Thông tin liên hệ
+                        </span>
                 }
 
             </div>
-            <hr className="my-4 opacity-25" />
+            <hr className="my-4 opacity-25" style={{ backgroundColor: "#E5EBE1" }} />
 
 
             {showMember ?
                 <ShowMember chatRoom={chatRoom} />
                 :
-                <div className="flex-grow-1 overflow-auto px-3 pb-3" style={{ minHeight: 0 }}>
+                <div className="flex-grow-1 overflow-auto pb-3" style={{ minHeight: 0 }}>
                     {/* Header */}
                     <div >
                         <div className="d-flex flex-column align-items-center justify-content-center pt-4">
-                            <div className="rounded-circle overflow-hidden shadow-sm mb-3 flex-shrink-0" style={{ width: "56px", height: "56px" }}>
-                                <img src="https://placehold.co/400" width={"100%"} height={"100%"} style={{ objectFit: "cover" }} alt="" />
+                            <div className="rounded-circle overflow-hidden shadow-sm mb-3 flex-shrink-0 d-flex align-items-center justify-content-center" style={{ width: "100px", height: "100px", backgroundColor: "#F0F3EC" }}>
+                                <img src={isRoom ? roomImg : userImg} width={"56"} height={"56"} style={{ objectFit: "cover" }} alt="" />
                             </div>
                             <span className="fs-4 fw-semibold text-break text-center px-2">{title}</span>
                             <span className="small">{isRoom ? "Cộng đồng" : ""}</span>
@@ -103,21 +109,42 @@ export default function RightProfile({ isRoom, countNumber = 0, title, chatRoom 
 
                     {/* Thao tác */}
                     <hr className="my-4 opacity-25" />
-                    <button className="btn-custom btn border-0 rounded-3 text-start text-dark-emphasis d-flex align-items-center gap-3 px-3 py-2 w-100 mb-1">
-                        <ExclamationTriangle size={20} className="text-secondary-emphasis flex-shrink-0" />
-                        <span className="fs-6 fw-normal">Báo xấu</span>
-                    </button>
+                    {isRoom ?
+                        <button className="btn-custom btn border-0 rounded-3 text-start text-danger d-flex align-items-center gap-3 px-3 py-2 w-100" onClick={onChangeModal}>
+                            <Trash size={20} className="flex-shrink-0" />
+                            <span className="fs-6 fw-normal">Rời phòng</span>
+                        </button>
+                        : ""}
 
-                    <button className="btn-custom btn border-0 rounded-3 text-start text-danger d-flex align-items-center gap-3 px-3 py-2 w-100">
-                        <Trash size={20} className="flex-shrink-0" />
-                        <span className="fs-6 fw-normal">Xoá lịch sử trò chuyện</span>
-                    </button>
 
                 </div>
             }
 
+            {onShowModal &&
+                <>
+                    <div className="modal fade show d-block" tabIndex={-1} onClick={onChangeModal}>
+                        <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+                            <div className="modal-content border-0 shadow-lg rounded-4 p-2">
+                                <div className="modal-header border-0 pb-0">
+                                    <h5 className="modal-title fw-bold">Xác nhận rời phòng</h5>
+                                    <button type="button" className="btn-close" aria-label="Close" onClick={onChangeModal} />
+                                </div>
 
+                                <div className="modal-body">
+                                    <p className="text-secondary mb-3">Bạn chắc chắn muốn rời phòng này?</p>
+                                </div>
 
+                                <div className="modal-footer border-0 pt-0">
+                                    <button type="button" className="btn btn-danger px-4 rounded-3 fw-semibold" onClick={onComfirm}> Rời phòng</button>
+                                    <button type="button" className="btn btn-light px-4 rounded-3 fw-semibold" onClick={onChangeModal}>  Quay lại</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="modal-backdrop fade show opacity-25" />
+                </>
+            }
 
         </div >
     );

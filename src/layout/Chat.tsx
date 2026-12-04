@@ -37,6 +37,7 @@ export default function Chat() {
     const handleOutRoom = (nameRoom: string) => {
         roomService.outRoom(nameRoom);
         setShowModal(false);
+        setRightProfile(null);
     }
 
     // const { file, img, other } = useMemo(() => {

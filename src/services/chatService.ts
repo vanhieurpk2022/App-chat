@@ -10,6 +10,6 @@ export const chatService = {
     },
     sendChat: (type: string, to: string, mes: string) => {
         chatSocket.send(wssEvent.SEND_CHAT, { type, to, mes });
-    }
+    },
 }
 

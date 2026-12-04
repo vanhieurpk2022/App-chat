@@ -1,6 +1,6 @@
 import { nowString } from "../model/formatTime";
 import { wssEvent } from "../model/webSocketUrl";
-import { getNewMessage, selectChat, setPeopleMessage, setRoomMessage, setUsers, removeRoom, setOnline, setAccountExists } from "../store/chatSlice";
+import { getNewMessage, selectChat, setPeopleMessage, setRoomMessage, setUsers, removeRoom, setOnline, setAccountExists, setJoinRoom, setCreateRoom } from "../store/chatSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -41,6 +41,21 @@ export function ChatSocketHandle(dispatch: AppDispatch) {
         chatSocket.on(wssEvent.CHECK_USER_EXITS, (msg) => {
             if (msg.status === "success") {
                 dispatch(setAccountExists(msg.data?.status));
+            }
+
+        }),
+        chatSocket.on(wssEvent.JOIN_ROOM, (msg) => {
+            if (msg.status === "success") {
+                dispatch(setJoinRoom(true));
+            } else {
+                dispatch(setJoinRoom(false))
+            }
+        }),
+        chatSocket.on(wssEvent.CREATE_ROOM, (msg) => {
+            if (msg.status === "success") {
+                dispatch(setCreateRoom(true));
+            } else {
+                dispatch(setCreateRoom(false));
             }
         })
 

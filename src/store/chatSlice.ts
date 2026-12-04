@@ -14,6 +14,8 @@ export interface ChatTemp {
     highlightKeyWord: string | null;
     isOnline: boolean;
     isAccountExists: boolean | null;
+    joinRoom: boolean | null;
+    createRoom: boolean | null;
 }
 const initialState: ChatTemp = {
     UserListHoder: [],
@@ -26,6 +28,8 @@ const initialState: ChatTemp = {
     highlightKeyWord: null,
     isOnline: false,
     isAccountExists: false,
+    joinRoom: null,
+    createRoom: null,
 }
 
 const chatSlice = createSlice({
@@ -156,11 +160,17 @@ const chatSlice = createSlice({
         },
         setAccountExists: (state, action: PayloadAction<boolean | null>) => {
             state.isAccountExists = action.payload;
+        },
+        setJoinRoom: (state, action: PayloadAction<boolean | null>) => {
+            state.joinRoom = action.payload;
+        },
+        setCreateRoom: (state, action: PayloadAction<boolean | null>) => {
+            state.createRoom = action.payload;
         }
     }
 })
 
 
-export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists } = chatSlice.actions;
+export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom } = chatSlice.actions;
 export default chatSlice.reducer;
 

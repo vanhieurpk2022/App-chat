@@ -2,14 +2,11 @@ import {useMemo, useState, type FormEvent} from 'react';
 import { useNavigate } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-    faUsers,
-    faCircle,
-    faStar,
     faUserPlus,
-    faPlus,
 } from '@fortawesome/free-solid-svg-icons';
 
 import LeftSideBar from '../utils/LeftSideBar';
+import { ContactsSidebar } from './ContactsSidebar';
 import ContactSearch from './ContactSearch';
 import ContactsList from './ContactsList';
 import ContactDetail from './ContactDetail';
@@ -30,9 +27,7 @@ export default function Contacts() {
     const [isEditingNote, setIsEditingNote] = useState(false);
     const [noteDraft, setNoteDraft] = useState('');
     const [sortBy, setSortBy] = useState('default');
-    const [groups, setGroups] = useState<string[]>(() =>
-        Array.from(new Set(contactsData.flatMap(contact => contact.groups)))
-    );
+    const [groups, setGroups] = useState<string[]>(() => Array.from(new Set(contactsData.flatMap(contact => contact.groups))));
     const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
     const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
     const [newGroupName, setNewGroupName] = useState('');
@@ -238,6 +233,13 @@ export default function Contacts() {
 
     const favoriteCount = contacts.filter(item => item.favorite).length;
 
+    const groupItems = groups.map(group => ({
+        name: group,
+        memberCount: contacts.filter(contact =>
+            contact.groups.includes(group)
+        ).length
+    }));
+
     return (
         <div className="contacts-app">
 
@@ -245,83 +247,17 @@ export default function Contacts() {
                 <LeftSideBar isUser={true} />
             </div>
 
-            <aside className="contacts-sidebar">
-                <div className="contacts-sidebar-heading">
-                    <h2>Danh bạ</h2>
-                    <p>Kết nối trong không gian của bạn</p>
-                </div>
-
-                <div className="contacts-menu">
-                    <button
-                        className={`contacts-menu-item ${category === 'all' ? 'selected' : ''}`}
-                        onClick={() => changeCategory('all')}
-                    >
-                        <FontAwesomeIcon icon={faUsers} />
-                        <span>Tất cả liên hệ</span>
-                        <small>{contacts.length}</small>
-                    </button>
-
-                    <button
-                        className={`contacts-menu-item ${category === 'active' ? 'selected' : ''}`}
-                        onClick={() => changeCategory('active')}
-                    >
-                        <FontAwesomeIcon icon={faCircle} />
-                        <span>Đang hoạt động</span>
-                        <small>{activeCount}</small>
-                    </button>
-
-                    <button
-                        className={`contacts-menu-item ${category === 'favorite' ? 'selected' : ''}`}
-                        onClick={() => changeCategory('favorite')}
-                    >
-                        <FontAwesomeIcon icon={faStar} />
-                        <span>Yêu thích</span>
-                        <small>{favoriteCount}</small>
-                    </button>
-
-                    <button className="contacts-menu-item">
-                        <FontAwesomeIcon icon={faUserPlus} />
-                        <span>Lời mời kết nối</span>
-                        <small>2</small>
-                    </button>
-                </div>
-
-                <div className="contacts-group-heading">
-                    <span>NHÓM CỦA BẠN</span>
-                    <button title="Thêm nhóm" onClick={() => {
-                            setNewGroupName('');
-                            setGroupError('');
-                            setIsGroupModalOpen(true);
-                    }}>
-                        <FontAwesomeIcon icon={faPlus} />
-                    </button>
-                </div>
-
-                <div className="contacts-groups">
-                    {groups.map((group, index) => {
-                        const memberCount = contacts.filter(contact => contact.groups.includes(group)).length;
-
-                        return (
-                            <button key={group} className={selectedGroup === group ? 'selected' : ''} onClick={() => handleSelectGroup(group)}>
-                                <i className={`group-dot dot-${index % 3}`} />
-                                <span>{group}</span>
-                                <small>{memberCount}</small>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                <div className="contacts-invite">
-                    <FontAwesomeIcon icon={faUserPlus} />
-                    <h4>Cùng nhau làm điều hay</h4>
-                    <p>Mời đồng đội tham gia và kết nối trong Mầm Studio.</p>
-                    <button>+ Mời thành viên</button>
-                </div>
-
-                <div className="contacts-sync">
-                    Danh bạ đã được đồng bộ
-                </div>
-            </aside>
+            <ContactsSidebar
+                category={category}
+                contactsCount={contacts.length}
+                activeCount={activeCount}
+                favoriteCount={favoriteCount}
+                groupItems={groupItems}
+                selectedGroup={selectedGroup}
+                onCategoryChange={changeCategory}
+                onSelectGroup={handleSelectGroup}
+                onAddGroup={() => {setNewGroupName('');setGroupError('');setIsGroupModalOpen(true);}}
+            />
 
             <main className="contacts-center">
 

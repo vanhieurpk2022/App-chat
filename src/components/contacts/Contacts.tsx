@@ -1,5 +1,6 @@
-import {useMemo, useState, type FormEvent} from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { useDispatch } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faUsers,
@@ -22,6 +23,9 @@ import LeftSideBar from '../utils/LeftSideBar';
 import ContactSearch from './ContactSearch';
 import ContactsList from './ContactsList';
 import { contactsData, type Contact } from './ContactsData';
+import type { AppDispatch } from '../../store/store';
+import { isRoomChat, selectChat } from '../../store/chatSlice';
+import { chatService } from '../../services/chatService';
 import './Contacts.css';
 
 const PAGE_SIZE = 10;
@@ -47,6 +51,7 @@ export default function Contacts() {
     const [groupError, setGroupError] = useState('');
     const [isManageGroupsOpen, setIsManageGroupsOpen] = useState(false);
     const [groupDraft, setGroupDraft] = useState<string[]>([]);
+    const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
 
     const selectedContact = contacts.find(item => item.id === selectedId) ?? contacts[0];
@@ -240,6 +245,15 @@ export default function Contacts() {
         setIsManageGroupsOpen(false);
     };
 
+    const handleStartChat = () => {
+        if (!selectedContact) return;
+        const targetName = selectedContact.name.trim();
+        dispatch(selectChat(targetName));
+        dispatch(isRoomChat(false));
+        chatService.chatPeopleGetMes(targetName, 1);
+        navigate('/chat');
+    };
+
     const activeCount = contacts.filter(
         item => item.status === 'Đang hoạt động'
     ).length;
@@ -297,9 +311,9 @@ export default function Contacts() {
                 <div className="contacts-group-heading">
                     <span>NHÓM CỦA BẠN</span>
                     <button title="Thêm nhóm" onClick={() => {
-                            setNewGroupName('');
-                            setGroupError('');
-                            setIsGroupModalOpen(true);
+                        setNewGroupName('');
+                        setGroupError('');
+                        setIsGroupModalOpen(true);
                     }}>
                         <FontAwesomeIcon icon={faPlus} />
                     </button>
@@ -418,11 +432,7 @@ export default function Contacts() {
                             </span>
 
                             <div className="contacts-actions">
-                                <button type="button"
-                                    onClick={() => {
-                                        if (!selectedContact) return;
-                                        navigate(`/chat?contactId=${encodeURIComponent(String(selectedContact.id))}`);
-                                    }}>
+                                <button type="button" onClick={handleStartChat}>
                                     <FontAwesomeIcon icon={faComment} />
                                     Nhắn tin
                                 </button>
@@ -493,19 +503,19 @@ export default function Contacts() {
                             <div className="contacts-section-title">
                                 <h4>Ghi chú riêng</h4>
                                 {!isEditingNote && (
-                                    <button title="Chỉnh sửa ghi chú" onClick={() => {setNoteDraft(selectedContact.note ?? '');setIsEditingNote(true);}}>
+                                    <button title="Chỉnh sửa ghi chú" onClick={() => { setNoteDraft(selectedContact.note ?? ''); setIsEditingNote(true); }}>
                                         <FontAwesomeIcon icon={faPen} />
                                     </button>
                                 )}
                             </div>
                             {isEditingNote ? (
-                                <div className="contacts-note-editor"><textarea value={noteDraft} onChange={event => setNoteDraft(event.target.value)} placeholder="Nhập ghi chú riêng..." rows={4}/>
+                                <div className="contacts-note-editor"><textarea value={noteDraft} onChange={event => setNoteDraft(event.target.value)} placeholder="Nhập ghi chú riêng..." rows={4} />
                                     <div className="contacts-note-actions">
                                         <button type="button" onClick={handleCancelNote}>Hủy</button>
                                         <button type="button" onClick={handleSaveNote}>Lưu ghi chú</button>
                                     </div>
                                 </div>
-                            ):(<p> {selectedContact.note || 'Chưa có ghi chú riêng.'}</p>)}
+                            ) : (<p> {selectedContact.note || 'Chưa có ghi chú riêng.'}</p>)}
                             <small>Chỉ bạn nhìn thấy ghi chú này</small>
                         </section>
                     </>

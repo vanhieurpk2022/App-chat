@@ -99,7 +99,6 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 <input
                     type="text"
                     className="form-control form-control-sm"
-                    placeholder="Ví dụ: Nguyễn Minh Luân"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                 />
@@ -110,7 +109,6 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 <input
                     type="text"
                     className="form-control form-control-sm"
-                    placeholder="Ví dụ: minhluan26"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                 />
@@ -121,7 +119,6 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 <input
                     type="password"
                     className="form-control form-control-sm"
-                    placeholder="Tối thiểu 6 ký tự"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
@@ -132,7 +129,6 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 <input
                     type="password"
                     className="form-control form-control-sm"
-                    placeholder="Nhập lại mật khẩu"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                 />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     faBookmark,
     faCircleQuestion,
@@ -20,6 +20,10 @@ import { NavLink, useNavigate } from "react-router";
 import { logout } from "../../store/authSlice";
 import type { RootState } from "../../store/store";
 
+const PERSONAL_STORAGE_KEY = "qmes_settings_personal";
+const DEFAULT_AVATAR_URL =
+    "https://png.pngtree.com/png-clipart/20210606/original/pngtree-gray-avatar-placeholder-png-image_6398267.jpg";
+
 interface LeftSideBarProps {
     isChat?: boolean;
     isUser?: boolean;
@@ -28,18 +32,59 @@ interface LeftSideBarProps {
     isSettings?: boolean;
 }
 
+interface SavedProfileState {
+    name: string | null;
+    avatarUrl: string | null;
+}
+
+function readSavedProfile(): SavedProfileState {
+    try {
+        const raw = localStorage.getItem(PERSONAL_STORAGE_KEY);
+        if (!raw) {
+            return { name: null, avatarUrl: null };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+            name: typeof parsed?.profileData?.name === "string" && parsed.profileData.name.trim()
+                ? parsed.profileData.name.trim()
+                : null,
+            avatarUrl: typeof parsed?.avatarUrl === "string" && parsed.avatarUrl.trim()
+                ? parsed.avatarUrl
+                : null,
+        };
+    } catch {
+        return { name: null, avatarUrl: null };
+    }
+}
+
 export default function LeftSideBar({
-    isChat = false,
-    isUser = false,
-    isFolder = false,
-    isBookMark = false,
-    isSettings = false
-}: LeftSideBarProps) {
+                                        isChat = false,
+                                        isUser = false,
+                                        isFolder = false,
+                                        isBookMark = false,
+                                        isSettings = false
+                                    }: LeftSideBarProps) {
     const [showLogoutModal, setShowLogoutModal] = useState(false);
+    const [savedProfile, setSavedProfile] = useState<SavedProfileState>(() => readSavedProfile());
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const currentUser = useSelector((state: RootState) => state.auth.user);
+
+    useEffect(() => {
+        const syncProfile = () => {
+            setSavedProfile(readSavedProfile());
+        };
+
+        syncProfile();
+        window.addEventListener("storage", syncProfile);
+        window.addEventListener("focus", syncProfile);
+
+        return () => {
+            window.removeEventListener("storage", syncProfile);
+            window.removeEventListener("focus", syncProfile);
+        };
+    }, [isSettings, isChat, isUser, currentUser]);
 
     const iconSize = {
         width: "42px",
@@ -51,6 +96,9 @@ export default function LeftSideBar({
         setShowLogoutModal(false);
         navigate("/login");
     };
+
+    const displayTitle = savedProfile.name || currentUser || "Tài khoản";
+    const displayAvatar = savedProfile.avatarUrl || DEFAULT_AVATAR_URL;
 
     return (
         <div
@@ -134,15 +182,16 @@ export default function LeftSideBar({
                     </button>
 
                     <span
-                        className="p-2 d-inline-flex align-items-center justify-content-center rounded-circle"
+                        className="p-2 d-inline-flex align-items-center justify-content-center rounded-circle overflow-hidden"
                         style={iconSize}
-                        title={currentUser || "Tài khoản"}
+                        title={displayTitle}
                     >
                         <img
-                            src="https://png.pngtree.com/png-clipart/20210606/original/pngtree-gray-avatar-placeholder-png-image_6398267.jpg"
+                            src={displayAvatar}
                             width="42px"
                             height="42px"
-                            alt="Avatar"
+                            alt={displayTitle}
+                            style={{ objectFit: "cover", borderRadius: "50%" }}
                         />
                     </span>
                 </div>

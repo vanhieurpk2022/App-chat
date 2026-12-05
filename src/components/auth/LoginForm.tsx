@@ -71,7 +71,6 @@ export default function LoginForm({ onSwitchToRegister }: LoginFormProps) {
                     <input
                         type="text"
                         className="form-control"
-                        placeholder="Ví dụ: hoang_an hoặc an@mam.studio"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                     />
@@ -92,7 +91,6 @@ export default function LoginForm({ onSwitchToRegister }: LoginFormProps) {
                     <input
                         type="password"
                         className="form-control"
-                        placeholder="Nhập mật khẩu của bạn"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />

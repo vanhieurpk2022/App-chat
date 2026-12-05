@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
-import {loginStarted, loginSuccess} from '../../store/authSlice';
+import { authService } from '../../services/authService';
+import type { AppDispatch, RootState } from '../../store/store';
 
 interface LoginFormProps {
     onSwitchToRegister: () => void;
@@ -12,29 +13,40 @@ export default function LoginForm({ onSwitchToRegister }: LoginFormProps) {
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [loading, setLoading] = useState(false);
-    const dispatch = useDispatch();
+
+    const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
+    const { user, reLoginCode, status, error: authError } = useSelector(
+        (state: RootState) => state.auth
+    );
+
+    const loading = status === 'loading';
+
+    useEffect(() => {
+        if (user && reLoginCode) {
+            navigate('/chat');
+        }
+    }, [user, reLoginCode, navigate]);
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
+
         const cleanUser = username.trim();
         if (!cleanUser || !password) {
             setError('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
             return;
         }
+
         if (password.length < 4) {
             setError('Mật khẩu phải có ít nhất 4 ký tự.');
             return;
         }
-        setLoading(true);
-        dispatch(loginStarted(cleanUser));
-        setTimeout(() => {
-            dispatch(loginSuccess('relogin_' + Date.now()));
-            setLoading(false);
-            navigate('/chat');
-        }, 500);
+
+        dispatch(authService.login({ user: cleanUser, pass: password }));
     };
+
+    const displayError = error || authError;
 
     return (
         <form onSubmit={handleSubmit}>
@@ -43,10 +55,10 @@ export default function LoginForm({ onSwitchToRegister }: LoginFormProps) {
                 <p className="text-muted small">Đăng nhập để tiếp tục trò chuyện cùng đồng đội</p>
             </div>
 
-            {error && (
+            {displayError && (
                 <div className="alert alert-danger py-2 px-3 small">
                     <i className="bi bi-exclamation-circle me-2"></i>
-                    {error}
+                    {displayError}
                 </div>
             )}
 

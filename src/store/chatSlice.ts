@@ -25,8 +25,8 @@ const initialState: ChatTemp = {
     highlightId: null,
     highlightKeyWord: null,
     isOnline: false,
-    isAccountExists: false,
-}
+    isAccountExists: null,
+};
 
 const chatSlice = createSlice({
     name: "chat",

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { authService } from '../../services/authService';
 
 interface RegisterFormProps {
     onSwitchToLogin: () => void;
@@ -11,16 +12,45 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        const handleRegisterResponse = (e: Event) => {
+            const customEvent = e as CustomEvent<{ status?: string; mes?: string }>;
+            const payload = customEvent.detail;
+            setSubmitting(false);
+
+            if (!payload) return;
+
+            if (payload.status === 'success') {
+                setError(null);
+                setSuccess(true);
+                setTimeout(() => {
+                    onSwitchToLogin();
+                }, 1200);
+            } else {
+                setSuccess(false);
+                setError(payload.mes || 'Đăng ký tài khoản thất bại.');
+            }
+        };
+
+        window.addEventListener('qmes:register', handleRegisterResponse);
+        return () => window.removeEventListener('qmes:register', handleRegisterResponse);
+    }, [onSwitchToLogin]);
+
     const handleRegister = (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
 
-        if (!fullName.trim() || !username.trim() || !password) {
+        const cleanName = fullName.trim();
+        const cleanUser = username.trim();
+
+        if (!cleanName || !cleanUser || !password) {
             setError('Vui lòng điền đầy đủ tất cả các trường thông tin.');
             return;
         }
 
-        if (username.trim().length < 3) {
+        if (cleanUser.length < 3) {
             setError('Tên đăng nhập phải có ít nhất 3 ký tự.');
             return;
         }
@@ -35,10 +65,12 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
             return;
         }
 
-        setSuccess(true);
-        setTimeout(() => {
-            onSwitchToLogin();
-        }, 1200);
+        setSubmitting(true);
+        const sent = authService.register({ user: cleanUser, pass: password });
+        if (!sent) {
+            setSubmitting(false);
+            setError('Chưa kết nối được tới máy chủ. Vui lòng thử lại.');
+        }
     };
 
     return (
@@ -109,9 +141,9 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
             <button
                 type="submit"
                 className="btn btn-primary btn-sm w-100 py-2 fw-semibold rounded-3"
-                disabled={success}
+                disabled={success || submitting}
             >
-                Đăng ký tài khoản
+                {submitting ? 'Đang đăng ký...' : 'Đăng ký tài khoản'}
             </button>
 
             <div className="text-center mt-4 small text-muted">

@@ -10,7 +10,7 @@ import { formatClock, formatTime, nowString } from "../../model/formatTime";
 import { decodeEmoji, encodeEmoji, isEmojiOnly, isFile, isUrl } from "../../model/EncodingEmoji";
 import FilePreviewItem from "../utils/FilePreviewItem";
 import { cloudinaryService } from "../../services/cloudinaryService";
-import MessageContent from "../utils/MessageContent ";
+import MessageContent from "../utils/MessageContent.tsx ";
 import send from "../../assets/send.svg"
 import userImg from "../../assets/User.svg"
 import { userService } from "../../services/userService"

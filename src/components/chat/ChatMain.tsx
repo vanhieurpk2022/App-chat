@@ -1,19 +1,31 @@
-import { CameraVideo, ChatDots, CircleFill, EmojiSmile, FileEarmarkText, HandThumbsUpFill, LayoutSidebarReverse, Person, PlusLg, Search, Telephone } from "react-bootstrap-icons";
+import { CameraVideo, ChatDots, CircleFill, EmojiSmile, HandThumbsUpFill, LayoutSidebarReverse, Person, PlusLg, Search, Telephone } from "react-bootstrap-icons";
 import EmojiPicker, { type EmojiClickData } from "emoji-picker-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChatMess } from "../../model/Message";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
 import { chatService } from "../../services/chatService";
 import { addOwnerMessage, setOnline } from "../../store/chatSlice";
 import { formatClock, formatTime, nowString } from "../../model/formatTime";
-import { decodeEmoji, encodeEmoji, isEmojiOnly, isFile, isUrl } from "../../model/EncodingEmoji";
+import { decodeEmoji, encodeEmoji, isEmojiOnly } from "../../model/EncodingEmoji";
 import FilePreviewItem from "../utils/FilePreviewItem";
 import { cloudinaryService } from "../../services/cloudinaryService";
-import MessageContent from "../utils/MessageContent ";
-import send from "../../assets/send.svg"
-import userImg from "../../assets/User.svg"
-import { userService } from "../../services/userService"
+import MessageContent from "../utils/MessageContent";
+import send from "../../assets/send.svg";
+import { userService } from "../../services/userService";
+
+const PRIVACY_STORAGE_KEY = "qmes_settings_privacy";
+
+function canShowOnlineStatus(): boolean {
+    try {
+        const raw = localStorage.getItem(PRIVACY_STORAGE_KEY);
+        if (!raw) return true;
+        const parsed = JSON.parse(raw);
+        return parsed.showOnlineStatus ?? true;
+    } catch {
+        return true;
+    }
+}
 
 interface ChatMainProps {
     title?: string | null;
@@ -26,11 +38,11 @@ interface ChatMainProps {
     onSearch: () => void;
 }
 
-
 export default function ChatMain({ onShow, isShow, messages, title, isRoom, countNumber, imgUrl, onSearch }: ChatMainProps) {
     const dispatch = useDispatch();
     const [showEmoji, setEmoij] = useState(false);
     const [inputMessage, setInputMessage] = useState<string>("");
+    const [showOnlinePref, setShowOnlinePref] = useState<boolean>(() => canShowOnlineStatus());
     const bottomRef = useRef<HTMLDivElement>(null);
     const { isLoading, selectedUser, highlightId, highlightKeyWord, isOnline } = useSelector((state: RootState) => state.chat);
     const user = useSelector((state: RootState) => state.auth.user);
@@ -41,9 +53,31 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
+        const syncOnlinePref = () => {
+            const allowed = canShowOnlineStatus();
+            setShowOnlinePref(allowed);
+            if (!allowed) {
+                dispatch(setOnline(false));
+            }
+        };
+
+        syncOnlinePref();
+        window.addEventListener("storage", syncOnlinePref);
+        window.addEventListener("focus", syncOnlinePref);
+        return () => {
+            window.removeEventListener("storage", syncOnlinePref);
+            window.removeEventListener("focus", syncOnlinePref);
+        };
+    }, [dispatch]);
+
+    useEffect(() => {
         if (isRoom || !selectedUser) return;
+        if (!canShowOnlineStatus()) {
+            dispatch(setOnline(false));
+            return;
+        }
         userService.checkUserOnline(selectedUser);
-    }, [selectedUser, isRoom]);
+    }, [selectedUser, isRoom, dispatch]);
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "instant" });
@@ -55,10 +89,9 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
             ?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, [highlightId]);
 
-
     const handleEmojiPicker = (emojiData: EmojiClickData) => {
-        setInputMessage((prev) => prev + emojiData.emoji)
-    }
+        setInputMessage((prev) => prev + emojiData.emoji);
+    };
 
     const sendMessage = async () => {
         const text = inputMessage.trim();
@@ -76,7 +109,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                 type: isRoom ? 1 : 0, // 0 = chat 1-1, 1 = phòng
                 createAt: nowString(),
             }));
-        }
+        };
 
         if (text) {
             sendOne(encodeEmoji(text));
@@ -89,35 +122,34 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
             const results = await Promise.all(
                 selectedFile.map((prev) => cloudinaryService.upload(prev))
             );
-            results.forEach((prev) => sendOne(prev.url))
+            results.forEach((prev) => sendOne(prev.url));
             setSelectedFile([]);
         } catch (error) {
             console.log("Upload file thất bại:", error);
         } finally {
             setLoading(false);
         }
-    }
+    };
 
     const keyhandleMessage = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
         e.preventDefault();
         sendMessage();
-    }
+    };
 
     const sendIconLike = (icon: string) => {
         if (!user || !selectedUser) return;
         const msg = encodeEmoji(icon);
-        chatService.sendChat(isRoom ? "room" : "people", selectedUser ?? "", msg)
+        chatService.sendChat(isRoom ? "room" : "people", selectedUser ?? "", msg);
         dispatch(addOwnerMessage({
             id: (messages.at(-1)?.id ?? 0) + 1,
             name: user,
             to: selectedUser,
             mes: msg,
-            type: isRoom ? 1 : 0,                    // 0 = chat 1-1, 1 = phòng
+            type: isRoom ? 1 : 0, // 0 = chat 1-1, 1 = phòng
             createAt: nowString(),
-        }))
-    }
-
+        }));
+    };
 
     // file Event
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -126,12 +158,13 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
 
         setSelectedFile((prev) => [...prev, ...newFiles].slice(0, MAX_FILE));
         e.target.value = "";
-    }
+    };
 
     const removeFile = (index: number) => {
         setSelectedFile((prev) => prev.filter((_, i) => i !== index));
-    }
+    };
 
+    const effectiveOnline = isOnline && showOnlinePref;
 
     return (
         <div className="h-100 w-100 d-flex flex-column ">
@@ -139,27 +172,22 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
             <div className="d-flex flex-row align-items-center gap-3 w-100 p-3">
 
                 <div className="rounded-circle overflow-hidden flex-shrink-0 d-flex align-items-center justify-content-center" style={{ width: "44px", height: "44px", backgroundColor: "#F0F3EC" }}>
-                    <img style={{ objectFit: 'cover' }} src={imgUrl} width="24" height="24" alt="" />
+                    <img style={{ objectFit: "cover" }} src={imgUrl} width="24" height="24" alt="" />
                 </div>
 
-                <div >
+                <div>
                     <span className="fs-5 fw-semibold">{title}</span>
                     <div className="d-flex align-items-center gap-2">
                         {isRoom ?
-                            <>
+                            <div className="d-flex flex-row align-items-center gap-2">
+                                <small>Cộng đồng </small>
+                                <CircleFill className="text-secondary" size={5} />
                                 <div className="d-flex flex-row align-items-center gap-2">
-                                    <small>Cộng đồng </small>
-                                    <CircleFill className="text-secondary" size={5} />
-                                    <div className="d-flex flex-row align-items-center  gap-2">
-                                        <Person />
-                                        <small>{countNumber} thành viên</small>
-                                    </div>
-
-
+                                    <Person />
+                                    <small>{countNumber} thành viên</small>
                                 </div>
-                            </>
-
-                            : isOnline ?
+                            </div>
+                            : effectiveOnline ?
                                 <>
                                     <div className="rounded-circle bg-success flex-grow-0" style={{ width: "10px", height: "10px" }}></div>
                                     <span className="small text-secondary">Đang hoạt động</span>
@@ -169,33 +197,30 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                                     <span className="small text-secondary">{formatTime(messages.at(-1)?.createAt)}</span>
                                 </>
                         }
-
                     </div>
                 </div>
                 <div className="d-flex align-items-center gap-3 ms-auto me-3">
                     <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center p-2 rounded-3"
-                        style={{ cursor: "pointer" }}>
+                            style={{ cursor: "pointer" }}>
                         <Telephone size={24} />
                     </button>
                     <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center p-2 rounded-3"
-                        style={{ cursor: "pointer" }}>
+                            style={{ cursor: "pointer" }}>
                         <CameraVideo size={24} />
                     </button>
                     <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center p-2 rounded-3"
-                        onClick={onSearch}
-                        style={{ cursor: "pointer" }}>
+                            onClick={onSearch}
+                            style={{ cursor: "pointer" }}>
                         <Search size={20} />
                     </button>
 
-
                     <button onClick={onShow} className="btn-profile border-0 btn d-inline-flex align-items-center justify-content-center p-2 rounded-3"
-                        style={{ backgroundColor: isShow ? "#DBEAFE" : "transparent", cursor: "pointer" }}>
+                            style={{ backgroundColor: isShow ? "#DBEAFE" : "transparent", cursor: "pointer" }}>
                         <LayoutSidebarReverse size={20} color={isShow ? "#2563EB" : ""} />
                     </button>
                 </div>
-
-
             </div>
+
             {/* Main Chat */}
             <div className="d-flex flex-column h-100 overflow-auto pb-5" style={{ backgroundColor: "#EBECF0" }}>
                 {isLoading ?
@@ -205,60 +230,57 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                         </div>
                     </div>
                     : messages.length > 0 ? messages.map((mess, i) => {
+                            const prev = messages[i - 1];
+                            const next = messages[i + 1];
 
-                        const prev = messages[i - 1];
-                        const next = messages[i + 1];
+                            const isFirstOfGroup = !prev || prev.name !== mess.name; // đầu cụm tin liên tiếp
+                            const isLastOfGroup = !next || next.name !== mess.name;  // cuối cụm
+                            const mt = isFirstOfGroup ? "mt-3" : "mt-1";             // tin cùng cụm sát nhau hơn
+                            const time = formatClock(mess.createAt);
 
-                        const isFirstOfGroup = !prev || prev.name !== mess.name; // đầu cụm tin liên tiếp
-                        const isLastOfGroup = !next || next.name !== mess.name;  // cuối cụm
-                        const mt = isFirstOfGroup ? "mt-3" : "mt-1";             // tin cùng cụm sát nhau hơn
-                        const time = formatClock(mess.createAt);
+                            const text = decodeEmoji(mess.mes);
+                            const emoijOnly = isEmojiOnly(text);
+                            const scrollToBottom = () => bottomRef.current?.scrollIntoView({ behavior: "instant" });
+                            const isHighlight = highlightId === mess.id;
 
-                        const text = decodeEmoji(mess.mes);
-                        const emoijOnly = isEmojiOnly(text);
-                        const scrollToBottom = () => bottomRef.current?.scrollIntoView({ behavior: "instant" });
-                        const isHighlight = highlightId === mess.id;
-
-                        if (mess.name === user) {
-                            return (
-                                <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-column align-items-end me-3 ${mt} `}>
-                                    <div className={`bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ maxWidth: "calc(60% - 48px)" }}>
-                                        <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
+                            if (mess.name === user) {
+                                return (
+                                    <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-column align-items-end me-3 ${mt} `}>
+                                        <div className={`bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ maxWidth: "calc(60% - 48px)" }}>
+                                            <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
+                                        </div>
+                                        {isLastOfGroup && (
+                                            <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
+                                        )}
                                     </div>
-                                    {isLastOfGroup && (
-                                        <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
-                                    )}
+                                );
+                            }
+                            return (
+                                <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-row gap-4 ms-3 ${mt} `}>
+                                    <div className="rounded-circle overflow-hidden mt-auto flex-shrink-0" style={{ height: 32, width: 32 }}>
+                                        {isLastOfGroup && (
+                                            <img src={userImg} alt="" width="100%" height="100%" style={{ objectFit: "cover" }} />
+                                        )}
+                                    </div>
+
+                                    <div style={{ maxWidth: "calc(60% - 48px)" }}>
+                                        <div className="bg-white shadow px-3 py-2 rounded-3">
+                                            {isRoom && isFirstOfGroup && (
+                                                <>
+                                                    <small className="text-secondary">{mess.name}</small>
+                                                    <br />
+                                                </>
+                                            )}
+                                            <span className={`text-break ${emoijOnly ? "fs-3" : ""}`}>
+                                            <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} /></span>
+                                        </div>
+                                        {isLastOfGroup && (
+                                            <div className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</div>
+                                        )}
+                                    </div>
                                 </div>
                             );
-                        }
-                        return (
-                            <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-row gap-4 ms-3 ${mt} `}>
-                                <div className="rounded-circle overflow-hidden mt-auto flex-shrink-0" style={{ height: 32, width: 32 }}>
-                                    {isLastOfGroup && (
-                                        <img src={userImg} alt="" width="100%" height="100%" style={{ objectFit: "cover" }} />
-                                    )}
-                                </div>
-
-                                <div style={{ maxWidth: "calc(60% - 48px)" }}>
-                                    <div className="bg-white shadow px-3 py-2 rounded-3">
-                                        {isRoom && isFirstOfGroup && (
-                                            <>
-                                                <small className="text-secondary">{mess.name}</small>
-                                                <br />
-                                            </>
-                                        )}
-                                        <span className={`text-break ${emoijOnly ? "fs-3" : ""}`}>
-                                            <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} /></span>
-                                    </div>
-                                    {isLastOfGroup && (
-                                        <div className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</div>
-                                    )}
-                                </div>
-                            </div>
-                        );
-
-
-                    }) :
+                        }) :
                         <div className="d-flex flex-column justify-content-center align-items-center flex-grow-1 text-secondary text-center px-4">
                             <div
                                 className="rounded-circle bg-white shadow-sm d-flex justify-content-center align-items-center mb-3"
@@ -269,12 +291,10 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                             <span className="fw-medium">Chưa có tin nhắn nào</span>
                             <small>Hãy gửi lời chào để bắt đầu cuộc trò chuyện</small>
                         </div>
-
                 }
                 <div ref={bottomRef}></div>
-
-
             </div>
+
             <div className="d-flex flex-column position-relative mt-auto">
                 {/* File Preview */}
                 {selectedFile.length > 0 && (
@@ -288,7 +308,6 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                         ))}
                     </div>
                 )}
-
 
                 {/* Công cụ */}
                 <div className="position-relative d-flex ms-3 py-2" style={{ width: "98%" }}>
@@ -308,30 +327,28 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                     {/* Icon phải */}
                     <div className="position-absolute end-0 top-50 translate-middle-y gap-2 me-3 d-flex align-items-center">
                         <button onClick={() => setEmoij(prev => !prev)} className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center p-2 rounded-3"
-                            style={{ cursor: "pointer" }}>
+                                style={{ cursor: "pointer" }}>
                             <EmojiSmile size={24} />
                         </button>
                         {inputMessage.length === 0 ?
                             <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center rounded-3" onClick={() => sendIconLike("\u{1F44D}")}
-                                style={{ cursor: "pointer" }}>
+                                    style={{ cursor: "pointer" }}>
                                 <HandThumbsUpFill className="text-warning" size={24} />
                             </button>
                             :
                             <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center rounded-3" onClick={() => sendMessage()}
-                                style={{ cursor: "pointer" }}>
+                                    style={{ cursor: "pointer" }}>
                                 <img className="text-primary" src={send} alt="" width="24" height="24" style={{ objectFit: "cover" }} />
                             </button>
                         }
-
                     </div>
-
                 </div>
                 {showEmoji && (
                     <>
                         <div
                             className="position-fixed top-0 start-0 w-100 h-100"
                             style={{ zIndex: 1 }}
-                            onMouseDown={(e) => e.preventDefault()}   // giữ focus ở ô nhập
+                            onMouseDown={(e) => e.preventDefault()} // giữ focus ở ô nhập
                             onClick={() => setEmoij(false)}
                         />
                         <div className="position-absolute end-0 mb-5 bottom-0 me-2" style={{ zIndex: 2 }}>
@@ -339,9 +356,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                         </div>
                     </>
                 )}
-
             </div>
-
-        </div >
+        </div>
     );
 }

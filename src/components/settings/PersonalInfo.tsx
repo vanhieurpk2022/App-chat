@@ -1,6 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../store/store';
+import React, { useState, useRef, useEffect } from "react";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store/store";
+
+const PERSONAL_STORAGE_KEY = "qmes_settings_personal";
 
 interface ProfileInfo {
     name: string;
@@ -13,64 +15,97 @@ interface ProfileInfo {
     bio: string;
 }
 
+interface SavedPersonalState {
+    userStatus: string;
+    customStatus: string;
+    avatarUrl: string | null;
+    profileData: ProfileInfo;
+}
+
 const QUICK_STATUSES = [
-    'Đang làm việc',
-    'Đang họp nhóm',
-    'Nghỉ giải lao',
-    'Tập trung cao độ'
+    "Đang làm việc",
+    "Đang họp nhóm",
+    "Nghỉ giải lao",
+    "Tập trung cao độ",
 ];
+
+function getDefaultProfile(authUser: string | null): ProfileInfo {
+    return {
+        name: authUser || "Hoàng An",
+        email: authUser
+            ? authUser.includes("@")
+                ? authUser
+                : `${authUser}@qmes.local`
+            : "an.hoang@mam.studio",
+        phone: "+84 912 345 678",
+        job: "Nhà thiết kế giao diện",
+        department: "Đội ngũ thiết kế",
+        location: "Hồ Chí Minh, Việt Nam",
+        timezone: "(GMT+07:00) Bangkok, Hà Nội",
+        bio: "Thích xây dựng giao diện gọn gàng, dễ dùng và đồng bộ cho làm việc nhóm.",
+    };
+}
+
+function loadPersonalState(authUser: string | null): SavedPersonalState {
+    const fallbackProfile = getDefaultProfile(authUser);
+    try {
+        const raw = localStorage.getItem(PERSONAL_STORAGE_KEY);
+        if (!raw) {
+            return {
+                userStatus: "Đang hoạt động",
+                customStatus: "",
+                avatarUrl: null,
+                profileData: fallbackProfile,
+            };
+        }
+        const parsed = JSON.parse(raw) as Partial<SavedPersonalState>;
+        return {
+            userStatus: parsed.userStatus || "Đang hoạt động",
+            customStatus: parsed.customStatus || "",
+            avatarUrl: parsed.avatarUrl || null,
+            profileData: { ...fallbackProfile, ...(parsed.profileData || {}) },
+        };
+    } catch {
+        return {
+            userStatus: "Đang hoạt động",
+            customStatus: "",
+            avatarUrl: null,
+            profileData: fallbackProfile,
+        };
+    }
+}
 
 export default function PersonalInfo() {
     const authUser = useSelector((state: RootState) => state.auth.user);
+    const initialSaved = loadPersonalState(authUser);
 
-    const [userStatus, setUserStatus] = useState('Đang hoạt động');
-    const [customStatus, setCustomStatus] = useState('');
+    const [userStatus, setUserStatus] = useState(initialSaved.userStatus);
+    const [customStatus, setCustomStatus] = useState(initialSaved.customStatus);
     const [isEditingStatus, setIsEditingStatus] = useState(false);
-    const [tempStatus, setTempStatus] = useState('');
+    const [tempStatus, setTempStatus] = useState("");
 
-    const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+    const [avatarUrl, setAvatarUrl] = useState<string | null>(initialSaved.avatarUrl);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const [isEditing, setIsEditing] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [saveSuccess, setSaveSuccess] = useState(false);
 
-    const [profileData, setProfileData] = useState<ProfileInfo>(() => ({
-        name: authUser || 'Hoàng An',
-        email: authUser
-            ? (authUser.includes('@') ? authUser : `${authUser}@qmes.local`)
-            : 'an.hoang@mam.studio',
-        phone: '+84 912 345 678',
-        job: 'Nhà thiết kế giao diện',
-        department: 'Đội ngũ thiết kế',
-        location: 'Hồ Chí Minh, Việt Nam',
-        timezone: '(GMT+07:00) Bangkok, Hà Nội',
-        bio: 'Thích xây dựng giao diện gọn gàng, dễ dùng và đồng bộ cho làm việc nhóm.'
-    }));
-
-    const [formData, setFormData] = useState<ProfileInfo>(profileData);
+    const [profileData, setProfileData] = useState<ProfileInfo>(initialSaved.profileData);
+    const [formData, setFormData] = useState<ProfileInfo>(initialSaved.profileData);
 
     useEffect(() => {
-        if (!authUser) return;
-        setProfileData((prev) => {
-            const nextEmail = authUser.includes('@') ? authUser : `${authUser}@qmes.local`;
-            const updated: ProfileInfo = {
-                ...prev,
-                name: authUser,
-                email: nextEmail
+        try {
+            const payload: SavedPersonalState = {
+                userStatus,
+                customStatus,
+                avatarUrl,
+                profileData,
             };
-            setFormData(updated);
-            return updated;
-        });
-    }, [authUser]);
-
-    useEffect(() => {
-        return () => {
-            if (avatarUrl) {
-                URL.revokeObjectURL(avatarUrl);
-            }
-        };
-    }, [avatarUrl]);
+            localStorage.setItem(PERSONAL_STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+        }
+    }, [userStatus, customStatus, avatarUrl, profileData]);
 
     const showSuccessBanner = () => {
         setSaveSuccess(true);
@@ -81,28 +116,26 @@ export default function PersonalInfo() {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        if (!file.type.startsWith('image/')) {
-            setFormError('Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, WEBP...).');
+        if (!file.type.startsWith("image/")) {
+            setFormError("Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, WEBP...).");
             return;
         }
 
-        if (avatarUrl) {
-            URL.revokeObjectURL(avatarUrl);
-        }
-
-        const nextUrl = URL.createObjectURL(file);
-        setAvatarUrl(nextUrl);
-        setFormError(null);
-        showSuccessBanner();
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result === "string") {
+                setAvatarUrl(reader.result);
+                setFormError(null);
+                showSuccessBanner();
+            }
+        };
+        reader.readAsDataURL(file);
     };
 
     const handleRemoveAvatar = () => {
-        if (avatarUrl) {
-            URL.revokeObjectURL(avatarUrl);
-        }
         setAvatarUrl(null);
         if (fileInputRef.current) {
-            fileInputRef.current.value = '';
+            fileInputRef.current.value = "";
         }
         showSuccessBanner();
     };
@@ -124,11 +157,11 @@ export default function PersonalInfo() {
             department: formData.department.trim(),
             location: formData.location.trim(),
             timezone: formData.timezone.trim(),
-            bio: formData.bio.trim()
+            bio: formData.bio.trim(),
         };
 
         if (!cleaned.name || !cleaned.email) {
-            setFormError('Họ và tên và địa chỉ email không được để trống.');
+            setFormError("Họ và tên và địa chỉ email không được để trống.");
             return;
         }
 
@@ -145,20 +178,21 @@ export default function PersonalInfo() {
         showSuccessBanner();
     };
 
-    const initials = profileData.name
-        .split(' ')
-        .filter(Boolean)
-        .map((n) => n[0])
-        .join('')
-        .slice(-2)
-        .toUpperCase() || 'HA';
+    const initials =
+        profileData.name
+            .split(" ")
+            .filter(Boolean)
+            .map((n) => n[0])
+            .join("")
+            .slice(-2)
+            .toUpperCase() || "HA";
 
     const statusBadgeClass =
-        userStatus === 'Đừng làm phiền'
-            ? 'bg-danger'
-            : userStatus === 'Tạm vắng'
-                ? 'bg-warning'
-                : '';
+        userStatus === "Đừng làm phiền"
+            ? "bg-danger"
+            : userStatus === "Tạm vắng"
+                ? "bg-warning"
+                : "";
 
     return (
         <div className="row g-4">
@@ -178,6 +212,12 @@ export default function PersonalInfo() {
                 </div>
             )}
 
+            {formError && !isEditing && (
+                <div className="col-12">
+                    <div className="alert alert-danger py-2 px-3 small m-0">{formError}</div>
+                </div>
+            )}
+
             <div className="col-lg-8">
                 <div className="card-box profile-hero-card mb-4">
                     {avatarUrl ? (
@@ -185,7 +225,7 @@ export default function PersonalInfo() {
                             src={avatarUrl}
                             alt="Avatar"
                             className="rounded-circle object-fit-cover flex-shrink-0"
-                            style={{ width: '72px', height: '72px' }}
+                            style={{ width: "72px", height: "72px" }}
                         />
                     ) : (
                         <div className="avatar-hero flex-shrink-0">{initials}</div>
@@ -211,7 +251,7 @@ export default function PersonalInfo() {
                                 type="file"
                                 accept="image/*"
                                 ref={fileInputRef}
-                                style={{ display: 'none' }}
+                                style={{ display: "none" }}
                                 onChange={handleAvatarChange}
                             />
                             <button
@@ -255,43 +295,53 @@ export default function PersonalInfo() {
                         <div className="col-md-6">
                             <div className="field-label">Địa chỉ email</div>
                             <div className="field-value">
-                                {profileData.email}{' '}
+                                {profileData.email}{" "}
                                 <i
                                     className="bi bi-check-circle-fill text-success ms-1"
-                                    style={{ fontSize: '0.8rem' }}
+                                    style={{ fontSize: "0.8rem" }}
                                 ></i>
                             </div>
                         </div>
 
                         <div className="col-md-6">
                             <div className="field-label">Số điện thoại</div>
-                            <div className="field-value">{profileData.phone || 'Chưa cập nhật'}</div>
+                            <div className="field-value">
+                                {profileData.phone || "Chưa cập nhật"}
+                            </div>
                         </div>
 
                         <div className="col-md-6">
                             <div className="field-label">Chức danh</div>
-                            <div className="field-value fw-medium">{profileData.job || 'Chưa cập nhật'}</div>
+                            <div className="field-value fw-medium">
+                                {profileData.job || "Chưa cập nhật"}
+                            </div>
                         </div>
 
                         <div className="col-md-6">
                             <div className="field-label">Bộ phận</div>
-                            <div className="field-value fw-medium">{profileData.department || 'Chưa cập nhật'}</div>
+                            <div className="field-value fw-medium">
+                                {profileData.department || "Chưa cập nhật"}
+                            </div>
                         </div>
 
                         <div className="col-md-6">
                             <div className="field-label">Địa điểm</div>
-                            <div className="field-value">{profileData.location || 'Chưa cập nhật'}</div>
+                            <div className="field-value">
+                                {profileData.location || "Chưa cập nhật"}
+                            </div>
                         </div>
 
                         <div className="col-md-6">
                             <div className="field-label">Múi giờ</div>
-                            <div className="field-value">{profileData.timezone || 'Chưa cập nhật'}</div>
+                            <div className="field-value">
+                                {profileData.timezone || "Chưa cập nhật"}
+                            </div>
                         </div>
 
                         <div className="col-12 pt-2 border-top">
                             <div className="field-label">Giới thiệu bản thân</div>
                             <div className="field-value small text-secondary">
-                                {profileData.bio || 'Chưa có mô tả ngắn.'}
+                                {profileData.bio || "Chưa có mô tả ngắn."}
                             </div>
                         </div>
                     </div>
@@ -306,7 +356,10 @@ export default function PersonalInfo() {
                         <select
                             className="form-select form-select-sm"
                             value={userStatus}
-                            onChange={(e) => setUserStatus(e.target.value)}
+                            onChange={(e) => {
+                                setUserStatus(e.target.value);
+                                showSuccessBanner();
+                            }}
                         >
                             <option value="Đang hoạt động">🟢 Đang hoạt động</option>
                             <option value="Tạm vắng">🟡 Tạm vắng</option>
@@ -326,7 +379,7 @@ export default function PersonalInfo() {
                             >
                                 <span>
                                     <i className="bi bi-emoji-smile me-2"></i>
-                                    {customStatus || 'Đặt dòng trạng thái'}
+                                    {customStatus || "Đặt dòng trạng thái"}
                                 </span>
                                 <i className="bi bi-pencil-square"></i>
                             </button>
@@ -337,7 +390,7 @@ export default function PersonalInfo() {
                                     className="btn btn-outline-secondary btn-sm px-2"
                                     title="Xóa dòng trạng thái"
                                     onClick={() => {
-                                        setCustomStatus('');
+                                        setCustomStatus("");
                                         showSuccessBanner();
                                     }}
                                 >
@@ -346,7 +399,10 @@ export default function PersonalInfo() {
                             )}
                         </div>
                     ) : (
-                        <form onSubmit={handleSaveCustomStatus} className="p-2 border rounded bg-light-subtle">
+                        <form
+                            onSubmit={handleSaveCustomStatus}
+                            className="p-2 border rounded bg-light-subtle"
+                        >
                             <input
                                 type="text"
                                 className="form-control form-control-sm mb-2"
@@ -391,7 +447,9 @@ export default function PersonalInfo() {
                         </div>
                         <div>
                             <div className="fw-bold small m-0">QMes</div>
-                            <div className="text-muted extra-small">Thành viên • Tham gia tháng 10, 2026</div>
+                            <div className="text-muted extra-small">
+                                Thành viên • Tham gia tháng 10, 2026
+                            </div>
                         </div>
                     </div>
                     <p className="text-muted extra-small m-0">
@@ -412,11 +470,7 @@ export default function PersonalInfo() {
                             ></button>
                         </div>
 
-                        {formError && (
-                            <div className="alert alert-danger py-2 small">
-                                {formError}
-                            </div>
-                        )}
+                        {formError && <div className="alert alert-danger py-2 small">{formError}</div>}
 
                         <form onSubmit={handleSaveProfile}>
                             <div className="row g-3">
@@ -426,29 +480,39 @@ export default function PersonalInfo() {
                                         type="text"
                                         className="form-control form-control-sm"
                                         value={formData.name}
-                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, name: e.target.value })
+                                        }
                                         required
                                     />
                                 </div>
 
                                 <div className="col-md-6">
-                                    <label className="form-label small fw-semibold">Địa chỉ email</label>
+                                    <label className="form-label small fw-semibold">
+                                        Địa chỉ email
+                                    </label>
                                     <input
                                         type="email"
                                         className="form-control form-control-sm"
                                         value={formData.email}
-                                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, email: e.target.value })
+                                        }
                                         required
                                     />
                                 </div>
 
                                 <div className="col-md-6">
-                                    <label className="form-label small fw-semibold">Số điện thoại</label>
+                                    <label className="form-label small fw-semibold">
+                                        Số điện thoại
+                                    </label>
                                     <input
                                         type="text"
                                         className="form-control form-control-sm"
                                         value={formData.phone}
-                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, phone: e.target.value })
+                                        }
                                     />
                                 </div>
 
@@ -458,7 +522,9 @@ export default function PersonalInfo() {
                                         type="text"
                                         className="form-control form-control-sm"
                                         value={formData.job}
-                                        onChange={(e) => setFormData({ ...formData, job: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, job: e.target.value })
+                                        }
                                     />
                                 </div>
 
@@ -468,7 +534,9 @@ export default function PersonalInfo() {
                                         type="text"
                                         className="form-control form-control-sm"
                                         value={formData.department}
-                                        onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, department: e.target.value })
+                                        }
                                     />
                                 </div>
 
@@ -478,7 +546,9 @@ export default function PersonalInfo() {
                                         type="text"
                                         className="form-control form-control-sm"
                                         value={formData.location}
-                                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, location: e.target.value })
+                                        }
                                     />
                                 </div>
 
@@ -488,17 +558,23 @@ export default function PersonalInfo() {
                                         type="text"
                                         className="form-control form-control-sm"
                                         value={formData.timezone}
-                                        onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, timezone: e.target.value })
+                                        }
                                     />
                                 </div>
 
                                 <div className="col-12">
-                                    <label className="form-label small fw-semibold">Giới thiệu bản thân</label>
+                                    <label className="form-label small fw-semibold">
+                                        Giới thiệu bản thân
+                                    </label>
                                     <textarea
                                         rows={2}
                                         className="form-control form-control-sm"
                                         value={formData.bio}
-                                        onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, bio: e.target.value })
+                                        }
                                     />
                                 </div>
                             </div>

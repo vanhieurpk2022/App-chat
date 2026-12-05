@@ -5,11 +5,17 @@ import {
     faComments,
     faFolderOpen,
     faMoon
+
 } from "@fortawesome/free-regular-svg-icons";
 
 import {
     faSliders,
-    faUserGroup
+    faUserGroup,
+    faUsers,
+    faCircle,
+    faStar,
+    faUserPlus,
+    faPlus
 } from "@fortawesome/free-solid-svg-icons";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -38,12 +44,10 @@ export default function LeftSideBar() {
 
             <div className="d-flex flex-column gap-3 mt-4">
 
-                {/* Trang Chat */}
                 <NavLink to="/chat" className={navClass} style={iconStyle}>
                     <FontAwesomeIcon icon={faComments} className="fs-4 chat-icon" />
                 </NavLink>
 
-                {/* Trang Danh bạ */}
                 <NavLink to="/contacts" className={navClass} style={iconStyle}>
                     <FontAwesomeIcon icon={faUserGroup} className="fs-4 chat-icon" />
                 </NavLink>
@@ -100,5 +104,87 @@ export default function LeftSideBar() {
                 </div>
             </div>
         </div>
+    );
+}
+
+interface ContactsSidebarProps {
+    category: string;
+    contactsCount: number;
+    activeCount: number;
+    favoriteCount: number;
+    groupItems: { name: string; memberCount: number; }[];
+    selectedGroup: string | null;
+    onCategoryChange: (value: string) => void;
+    onSelectGroup: (groupName: string) => void;
+    onAddGroup: () => void;
+}
+
+export function ContactsSidebar({category, contactsCount, activeCount, favoriteCount, groupItems, selectedGroup,
+                                    onCategoryChange, onSelectGroup, onAddGroup}: ContactsSidebarProps) {
+    return (
+        <aside className="contacts-sidebar">
+            <div className="contacts-sidebar-heading">
+                <h2>Danh bạ</h2>
+                <p>Kết nối trong không gian của bạn</p>
+            </div>
+
+            <div className="contacts-menu">
+                <button className={`contacts-menu-item ${category === 'all' ? 'selected' : ''}`}
+                        onClick={() => onCategoryChange('all')}>
+                    <FontAwesomeIcon icon={faUsers} />
+                    <span>Tất cả liên hệ</span>
+                    <small>{contactsCount}</small>
+                </button>
+
+                <button className={`contacts-menu-item ${category === 'active' ? 'selected' : ''}`}
+                        onClick={() => onCategoryChange('active')}>
+                    <FontAwesomeIcon icon={faCircle} />
+                    <span>Đang hoạt động</span>
+                    <small>{activeCount}</small>
+                </button>
+
+                <button className={`contacts-menu-item ${category === 'favorite' ? 'selected' : ''}`}
+                        onClick={() => onCategoryChange('favorite')}>
+                    <FontAwesomeIcon icon={faStar} />
+                    <span>Yêu thích</span>
+                    <small>{favoriteCount}</small>
+                </button>
+
+                <button className="contacts-menu-item">
+                    <FontAwesomeIcon icon={faUserPlus} />
+                    <span>Lời mời kết nối</span>
+                    <small>2</small>
+                </button>
+            </div>
+
+            <div className="contacts-group-heading">
+                <span>NHÓM CỦA BẠN</span>
+                <button title="Thêm nhóm" onClick={onAddGroup}>
+                    <FontAwesomeIcon icon={faPlus} />
+                </button>
+            </div>
+
+            <div className="contacts-groups">
+                {groupItems.map((group, index) => (
+                    <button key={group.name} className={selectedGroup === group.name ? 'selected' : ''}
+                            onClick={() => onSelectGroup(group.name)}>
+                        <i className={`group-dot dot-${index % 3}`} />
+                        <span>{group.name}</span>
+                        <small>{group.memberCount}</small>
+                    </button>
+                ))}
+            </div>
+
+            <div className="contacts-invite">
+                <FontAwesomeIcon icon={faUserPlus} />
+                <h4>Cùng nhau làm điều hay</h4>
+                <p>Mời đồng đội tham gia và kết nối trong Mầm Studio.</p>
+                <button>+ Mời thành viên</button>
+            </div>
+
+            <div className="contacts-sync">
+                Danh bạ đã được đồng bộ
+            </div>
+        </aside>
     );
 }

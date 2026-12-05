@@ -3,25 +3,14 @@ import { useNavigate } from 'react-router';
 import { useDispatch } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-    faUsers,
-    faCircle,
-    faStar,
     faUserPlus,
-    faEnvelope,
-    faBriefcase,
-    faLocationDot,
-    faPhone,
-    faComment,
-    faEllipsis,
-    faPen,
-    faPlus,
-    faChevronRight,
-    faUserGroup
 } from '@fortawesome/free-solid-svg-icons';
 
 import LeftSideBar from '../utils/LeftSideBar';
+import { ContactsSidebar } from './ContactsSidebar';
 import ContactSearch from './ContactSearch';
 import ContactsList from './ContactsList';
+import ContactDetail from './ContactDetail';
 import { contactsData, type Contact } from './ContactsData';
 import type { AppDispatch } from '../../store/store';
 import { isRoomChat, selectChat } from '../../store/chatSlice';
@@ -42,9 +31,7 @@ export default function Contacts() {
     const [isEditingNote, setIsEditingNote] = useState(false);
     const [noteDraft, setNoteDraft] = useState('');
     const [sortBy, setSortBy] = useState('default');
-    const [groups, setGroups] = useState<string[]>(() =>
-        Array.from(new Set(contactsData.flatMap(contact => contact.groups)))
-    );
+    const [groups, setGroups] = useState<string[]>(() => Array.from(new Set(contactsData.flatMap(contact => contact.groups))));
     const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
     const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
     const [newGroupName, setNewGroupName] = useState('');
@@ -259,6 +246,13 @@ export default function Contacts() {
     ).length;
 
     const favoriteCount = contacts.filter(item => item.favorite).length;
+
+    const groupItems = groups.map(group => ({
+        name: group,
+        memberCount: contacts.filter(contact =>
+            contact.groups.includes(group)
+        ).length
+    }));
 
     return (
         <div className="contacts-app">

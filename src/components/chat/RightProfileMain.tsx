@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
 import { isFile, metadataFile } from "../../model/EncodingEmoji";
 import type { ChatMess } from "../../model/Message";
-import { cloudinaryService, type MetaDataFile } from "../../services/cloudinaryService";
+import * as linkify from "linkifyjs";
 
 const caretStyle = (open: boolean) => ({
     cursor: "pointer",
@@ -19,11 +19,13 @@ export default function RightProfileMain() {
     const [showImage, setShowImage] = useState(false);
     const [showFile, setShowFile] = useState(false);
     const [showLink, setShowLink] = useState(false);
+
     const define: ChatMess[] = (isRoom ? chatRoom?.chatData : chatMess) ?? [];
 
-    const [imageFilter, fileFilter, otherFilter] = ["img", "file", "link"].map((type) =>
+    const [imageFilter, fileFilter] = ["img", "file"].map((type) =>
         define.filter((mess) => isFile(mess.mes) === type).slice(0, 3)
     );
+    const otherLink = define.filter((item) => !isFile(item.mes)).flatMap((item) => linkify.find(item.mes, "url").map((link) => link.value));
 
     return (
         <div className="d-flex gap-3 flex-column">
@@ -122,16 +124,23 @@ export default function RightProfileMain() {
                     <div className="d-flex flex-column gap-2 px-3">
 
                         {
-                            otherFilter?.map((item) =>
-                                <a rel="noreferrer" target="_blank" className="text-reset text-decoration-none d-flex flex-row align-items-center gap-3">
-                                    <div className="rounded-3 bg-secondary-subtle d-flex align-items-center p-2 flex-shrink-0">
-                                        <Link45deg size={28} />
-                                    </div>
-                                    <div className="d-flex flex-column" style={{ minWidth: 0 }}>
-                                        <span className="text-truncate">Moc_bran_guideLines.pdf</span>
-                                        <span className="text-truncate">{item.mes}</span>
-                                    </div>
-                                </a>
+                            otherLink?.map((item) => {
+
+                                return (
+                                    <a href={item} rel="noreferrer" target="_blank" className="text-reset text-decoration-none d-flex flex-row align-items-center gap-3">
+                                        <div className="rounded-3 bg-secondary-subtle d-flex align-items-center p-2 flex-shrink-0">
+
+                                            <Link45deg size={28} />
+
+                                        </div>
+                                        <div className="d-flex flex-column" style={{ minWidth: 0 }}>
+                                            <span className="text-truncate">{item}</span>
+                                            <span className="text-truncate text-primary">{new URL(item).hostname}</span>
+                                        </div>
+                                    </a>
+                                )
+                            }
+
                             )
                         }
                         {/* Link 1 */}

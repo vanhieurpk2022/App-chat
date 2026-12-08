@@ -61,7 +61,7 @@ export default function MessageModal({ onChangeModal }: MessageModalProps) {
 
                         <div className="modal-footer border-0 pt-0">
                             <button type="button" className="btn text-white fw-semibold px-4 " style={{ backgroundColor: "#2D6A4F" }} onClick={handleCreateNewMess} disabled={isChecking || !messTo.trim()} >{isChecking ? "Đang tìm..." : "Bắt đầu"}</button>
-                            <button type="button" className="btn btn-secondary fw-semibold" onClick={onChangeModal}>Quay lại</button>
+                            <button type="button" className="btn btn-secondary " onClick={onChangeModal}>Quay lại</button>
                         </div>
                     </div>
                 </div>

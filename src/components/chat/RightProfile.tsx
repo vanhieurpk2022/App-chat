@@ -25,8 +25,6 @@ export default function RightProfile({ isRoom, countNumber = 0, title, chatRoom,
         setShowMember(true)
     }
 
-
-
     return (
         <div className="d-flex flex-column h-100 bg-white">
             <div className="d-flex flex-row align-items-center">

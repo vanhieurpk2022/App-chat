@@ -19,3 +19,8 @@
     background-color: #DBEAFE !important;
 
 }
+
+
+.image-thumb:hover img {
+    filter: brightness(0.8);
+}

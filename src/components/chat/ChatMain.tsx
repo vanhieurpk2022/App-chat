@@ -62,7 +62,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
 
     const sendMessage = async () => {
         const text = inputMessage.trim();
-        if (!user || !selectedUser) return;
+        if (!user || !selectedUser || loading) return;
         if (!text && selectedFile.length === 0) return;
 
         let nextId = messages.at(-1)?.id ?? 0;
@@ -89,7 +89,10 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
             const results = await Promise.all(
                 selectedFile.map((prev) => cloudinaryService.upload(prev))
             );
-            results.forEach((prev) => sendOne(prev.url))
+            results.forEach((r, i) => {
+                const f = selectedFile[i];
+                sendOne(`${r.url}#name=${encodeURIComponent(f.name)}&size=${f.size}`);
+            });
             setSelectedFile([]);
         } catch (error) {
             console.log("Upload file thất bại:", error);
@@ -99,7 +102,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     }
 
     const keyhandleMessage = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+        if (e.key !== "Enter" || e.nativeEvent.isComposing || loading) return;
         e.preventDefault();
         sendMessage();
     }

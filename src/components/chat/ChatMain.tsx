@@ -1,6 +1,6 @@
 import { CameraVideo, ChatDots, CircleFill, EmojiSmile, FileEarmarkText, HandThumbsUpFill, LayoutSidebarReverse, Person, PlusLg, Search, Telephone } from "react-bootstrap-icons";
 import EmojiPicker, { type EmojiClickData } from "emoji-picker-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMess } from "../../model/Message";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
@@ -35,35 +35,57 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     const { isLoading, selectedUser, highlightId, highlightKeyWord, isOnline, error, page, hasMore } = useSelector((state: RootState) => state.chat);
     const user = useSelector((state: RootState) => state.auth.user);
 
-    // lấy thêm tin nhắn page khác
+    // on Scroll
     const containerRef = useRef<HTMLDivElement>(null);
-    const sentinelRef = useRef<HTMLDivElement>(null);
+    const isInitialScrollDoneRef = useRef(false);
+    const prevScrollHeightRef = useRef<number | null>(null);
+    const prevScrollTopRef = useRef(0);
+    const nearBottomRef = useRef(true);
+    const prevLastIdRef = useRef<ChatMess["id"] | undefined>(undefined);
 
+    // đổi cuộc trò chuyện -> reset lại
     useEffect(() => {
-        const sentinel = sentinelRef.current;
-        const container = containerRef.current;
-        if (!sentinel || !container || !selectedUser) return;
+        isInitialScrollDoneRef.current = false;
+        prevScrollHeightRef.current = null;
+    }, [selectedUser])
 
-        const observer = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting && hasMore && !isLoading) {
-                if (!hasMore) return;
-                if (isRoom) {
-                    chatService.chatRoomGetMes(selectedUser, page);
-                } else {
-                    chatService.chatPeopleGetMes(selectedUser, page);
+    const handleScroll = () => {
+        const el = containerRef.current;
+        if (!el || !selectedUser || !isInitialScrollDoneRef.current) return;
+        nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 150;
 
-                }
-                dispatch(setPage())
 
+        if (isLoading || !hasMore) return;
+        if (el.scrollTop < 100) {
+            // giữ lại chiều cao
+            prevScrollHeightRef.current = el.scrollHeight;
+            prevScrollTopRef.current = el.scrollTop;
+
+            if (isRoom) {
+                chatService.chatRoomGetMes(selectedUser, page);
+            } else {
+                chatService.chatPeopleGetMes(selectedUser, page);
             }
-        },
-            { root: container, threshold: 0 }
-        );
-        observer.observe(sentinel);
-        return () => observer.disconnect();// clean
+            dispatch(setPage());
+        }
+    }
 
-    }, [hasMore, isLoading, page])
-    // ----- end------
+    // giữ vị trí đọc sau khi chèn tin cũ, hoặc cuộc xuống đáy lần đầu mở chat
+    useLayoutEffect(() => {
+        const el = containerRef.current;
+        if (!el || isLoading) return;
+
+        if (!isInitialScrollDoneRef.current && messages.length > 0) {
+            el.scrollTop = el.scrollHeight;
+            isInitialScrollDoneRef.current = true;
+            return;
+        }
+        if (prevScrollHeightRef.current !== null) {
+            const addedHeight = el.scrollHeight - prevScrollHeightRef.current;
+            el.scrollTop = prevScrollTopRef.current + addedHeight;
+            prevScrollHeightRef.current = null;
+        }
+    }, [messages.length, isLoading])
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const MAX_FILE = 10;
@@ -75,10 +97,11 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
         userService.checkUserOnline(selectedUser);
     }, [selectedUser, isRoom]);
 
-
+    const lastMess = messages.at(-1);
+    // khi mình nhắn -> kéo scroll xuống max
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "instant" });
-    }, [selectedUser, isLoading]);
+    }, [lastMess?.id])
 
     // highlight
     useEffect(() => {
@@ -233,96 +256,94 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
 
             </div>
             {/* Main Chat */}
-            <div className="d-flex flex-column h-100 overflow-auto pb-5" style={{ backgroundColor: "#EBECF0" }}>
-                <div ref={containerRef} className="h-100" style={{ overflowY: "auto", border: "1px solid gray", padding: "10px" }}>
-                    <div ref={sentinelRef} />
-                    {isLoading && hasMore && (
-                        <div className="d-flex justify-content-center align-items-center flex-grow-1">
-                            <div className="spinner-border text-primary" role="status">
-                                <span className="visually-hidden">Đang tải...</span>
-                            </div>
+            <div ref={containerRef} onScroll={handleScroll} className="d-flex flex-column h-100 overflow-auto pb-5" style={{ backgroundColor: "#EBECF0" }}>
+                {isLoading && messages.length > 0 && hasMore && (
+                    <div className="d-flex justify-content-center mt-3 align-items-center flex-grow-1">
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Đang tải...</span>
                         </div>
-                    )}
-                    {isLoading ?
-                        <div className="d-flex justify-content-center align-items-center flex-grow-1">
-                            <div className="spinner-border text-primary" role="status">
-                                <span className="visually-hidden">Đang tải...</span>
-                            </div>
+                    </div>
+                )}
+                {isLoading && messages.length === 0 ?
+                    <div className="d-flex justify-content-center align-items-center flex-grow-1">
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Đang tải...</span>
                         </div>
-                        : messages.length > 0 ? messages.map((mess, i) => {
+                    </div>
+                    : messages.length > 0 ? messages.map((mess, i) => {
 
-                            const prev = messages[i - 1];
-                            const next = messages[i + 1];
+                        const prev = messages[i - 1];
+                        const next = messages[i + 1];
 
-                            const isFirstOfGroup = !prev || prev.name !== mess.name; // đầu cụm tin liên tiếp
-                            const isLastOfGroup = !next || next.name !== mess.name;  // cuối cụm
-                            const mt = isFirstOfGroup ? "mt-3" : "mt-1";             // tin cùng cụm sát nhau hơn
-                            const time = formatClock(mess.createAt);
+                        const isFirstOfGroup = !prev || prev.name !== mess.name; // đầu cụm tin liên tiếp
+                        const isLastOfGroup = !next || next.name !== mess.name;  // cuối cụm
+                        const mt = isFirstOfGroup ? "mt-3" : "mt-1";             // tin cùng cụm sát nhau hơn
+                        const time = formatClock(mess.createAt);
 
-                            const text = decodeEmoji(mess.mes);
-                            const emoijOnly = isEmojiOnly(text);
-                            const scrollToBottom = () => bottomRef.current?.scrollIntoView({ behavior: "instant" });
-                            const isHighlight = highlightId === mess.id;
+                        const text = decodeEmoji(mess.mes);
+                        const emoijOnly = isEmojiOnly(text);
+                        const scrollToBottom = () => {
+                            const el = containerRef.current;
+                            if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
+                        }
+                        const isHighlight = highlightId === mess.id;
 
-                            if (mess.name === user) {
-                                return (
-                                    <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-column align-items-end me-3 ${mt} `}>
-                                        <div className={` bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ color: "#253652", maxWidth: "calc(60% - 48px)" }}>
-                                            <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
-                                        </div>
-                                        {error !== null ? (<span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
-                                            Xảy ra lỗi
-                                        </span>) : (isLastOfGroup && (
-                                            <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
-                                        ))}
-
-                                    </div>
-                                );
-                            }
+                        if (mess.name === user) {
                             return (
-                                <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-row gap-4 ms-3 ${mt} `}>
-                                    <div className=" rounded-circle overflow-hidden mt-auto flex-shrink-0" style={{ height: 32, width: 32 }}>
-                                        {isLastOfGroup && (
-                                            <img src={userImg} alt="" width="100%" height="100%" style={{ objectFit: "cover" }} />
-                                        )}
+                                <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-column align-items-end me-3 ${mt} `}>
+                                    <div className={` bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ color: "#253652", maxWidth: "calc(60% - 48px)" }}>
+                                        <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
                                     </div>
+                                    {error !== null ? (<span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
+                                        Xảy ra lỗi
+                                    </span>) : (isLastOfGroup && (
+                                        <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
+                                    ))}
 
-                                    <div style={{ maxWidth: "calc(60% - 48px)" }}>
-                                        <div className="border bg-white shadow px-3 py-2 rounded-3">
-                                            {isRoom && isFirstOfGroup && (
-                                                <>
-                                                    <small className="text-secondary">{mess.name}</small>
-                                                    <br />
-                                                </>
-                                            )}
-                                            <span className={`text-break ${emoijOnly ? "fs-3" : ""}`}>
-                                                <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} /></span>
-                                        </div>
-                                        {isLastOfGroup && (
-                                            <div className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</div>
-                                        )}
-                                    </div>
                                 </div>
                             );
-
-
-                        }) :
-                            <div className="d-flex flex-column justify-content-center align-items-center flex-grow-1 text-secondary text-center px-4">
-                                <div
-                                    className="rounded-circle bg-white shadow-sm d-flex justify-content-center align-items-center mb-3"
-                                    style={{ width: 64, height: 64 }}
-                                >
-                                    <ChatDots size={28} className="text-primary" />
+                        }
+                        return (
+                            <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-row gap-4 ms-3 ${mt} `}>
+                                <div className=" rounded-circle overflow-hidden mt-auto flex-shrink-0" style={{ height: 32, width: 32 }}>
+                                    {isLastOfGroup && (
+                                        <img src={userImg} alt="" width="100%" height="100%" style={{ objectFit: "cover" }} />
+                                    )}
                                 </div>
-                                <span className="fw-medium">Chưa có tin nhắn nào</span>
-                                <small>Hãy gửi lời chào để bắt đầu cuộc trò chuyện</small>
+
+                                <div style={{ maxWidth: "calc(60% - 48px)" }}>
+                                    <div className="border bg-white shadow px-3 py-2 rounded-3">
+                                        {isRoom && isFirstOfGroup && (
+                                            <>
+                                                <small className="text-secondary">{mess.name}</small>
+                                                <br />
+                                            </>
+                                        )}
+                                        <span className={`text-break ${emoijOnly ? "fs-3" : ""}`}>
+                                            <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} /></span>
+                                    </div>
+                                    {isLastOfGroup && (
+                                        <div className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</div>
+                                    )}
+                                </div>
                             </div>
-
-                    }
-                    <div ref={bottomRef}></div>
-                </div>
+                        );
 
 
+                    }) :
+                        <div className="d-flex flex-column justify-content-center align-items-center flex-grow-1 text-secondary text-center px-4">
+                            <div
+                                className="rounded-circle bg-white shadow-sm d-flex justify-content-center align-items-center mb-3"
+                                style={{ width: 64, height: 64 }}
+                            >
+                                <ChatDots size={28} className="text-primary" />
+                            </div>
+                            <span className="fw-medium">Chưa có tin nhắn nào</span>
+                            <small>Hãy gửi lời chào để bắt đầu cuộc trò chuyện</small>
+                        </div>
+
+                }
+                <div ref={bottomRef}></div>
             </div>
             <div className="d-flex flex-column position-relative mt-auto">
                 {/* File Preview */}

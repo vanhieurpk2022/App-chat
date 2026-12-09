@@ -4,7 +4,7 @@ import { userService } from "../../services/userService";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store/store";
 import { chatService } from "../../services/chatService";
-import { selectChat, isRoomChat } from "../../store/chatSlice";
+import { selectChat, isRoomChat, setLoadingList } from "../../store/chatSlice";
 import { formatTime } from "../../model/formatTime";
 import { checkIsFile, decodeEmoji } from "../../model/EncodingEmoji";
 import SearchBox from "../utils/SearchBox";
@@ -22,7 +22,7 @@ interface ChatListPanelProps {
 
 export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) {
     const dispatch = useDispatch<AppDispatch>();
-    const { UserListHoder, selectedUser, page, hasMore } = useSelector((state: RootState) => state.chat);
+    const { UserListHoder, selectedUser, isLoadingList } = useSelector((state: RootState) => state.chat);
     const authUser = useSelector((state: RootState) => state.auth.user);
     const [showRoomModal, setShowRoomModal] = useState(false);
     const [showMessageModal, setShowMessageModal] = useState(false);
@@ -39,9 +39,9 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
 
     useEffect(() => {
         if (authUser) {
+            dispatch(setLoadingList(true));
             userService.getUserList();
         }
-
     }, [authUser])
 
     const handleSelectUser = (userName: string) => {
@@ -92,21 +92,28 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
             }
 
             <div className="mt-3 d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden gap-2" style={{ minHeight: 0 }}>
-                {(searchFil.length > 0) ?
-                    (searchFil.map((user) => {
-                        const rawContent = decodeEmoji(user.mes?.mes ?? "").trim();
-                        const rawUrl = checkIsFile(rawContent);
-                        const isRoom = user.mes?.type === 1;
-                        const msg = !rawUrl ?
-                            "" : user.mes?.name === authUser ?
-                                `Bạn: ${rawUrl}`
-                                : isRoom ? `${user.mes?.name}: ${rawUrl}` : rawUrl;
+                {isLoadingList ? <>
+                    <div className="d-flex justify-content-center align-items-center flex-grow-1">
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Đang tải...</span>
+                        </div>
+                    </div>
+                </> :
+                    (searchFil.length > 0) ?
+                        (searchFil.map((user) => {
+                            const rawContent = decodeEmoji(user.mes?.mes ?? "").trim();
+                            const rawUrl = checkIsFile(rawContent);
+                            const isRoom = user.mes?.type === 1;
+                            const msg = !rawUrl ?
+                                "" : user.mes?.name === authUser ?
+                                    `Bạn: ${rawUrl}`
+                                    : isRoom ? `${user.mes?.name}: ${rawUrl}` : rawUrl;
 
-                        return (<Card onClick={() => handleSelectUser(user.userList.name)} key={user.userList.name} imgRoom={roomImg} imgUser={userImg} isCommunity={user.userList.type == 1}
-                            name={user.userList.name} time={formatTime(user.userList.actionTime)} message={msg} isActive={selectedUser === user.userList.name} countMess={user.unReadCount} />
-                        )
-                    }))
-                    : <div className="text-center">Không tìm thấy</div>
+                            return (<Card onClick={() => handleSelectUser(user.userList.name)} key={user.userList.name} imgRoom={roomImg} imgUser={userImg} isCommunity={user.userList.type == 1}
+                                name={user.userList.name} time={formatTime(user.userList.actionTime)} message={msg} isActive={selectedUser === user.userList.name} countMess={user.unReadCount} />
+                            )
+                        }))
+                        : <div className="text-center">Không tìm thấy</div>
                 }
 
             </div>

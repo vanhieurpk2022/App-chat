@@ -19,6 +19,7 @@ export interface ChatTemp {
     error: string | null;
     page: number;
     hasMore: boolean;
+    isLoadingList: boolean;
 }
 const initialState: ChatTemp = {
     UserListHoder: [],
@@ -36,6 +37,7 @@ const initialState: ChatTemp = {
     error: null,
     page: 1,
     hasMore: true,
+    isLoadingList: false,
 }
 
 const chatSlice = createSlice({
@@ -49,6 +51,7 @@ const chatSlice = createSlice({
                 actionTime: "",
                 unReadCount: 0,
             }));
+            state.isLoadingList = false;
         },
         selectChat: (state, action: PayloadAction<string | null>) => {
             state.page = 2;
@@ -56,11 +59,12 @@ const chatSlice = createSlice({
             if (state.selectedUser !== action.payload) {
                 state.isOnline = false;
             }
+            state.chatRoom = null;
             state.isOnline = false;
             state.chatMess = [];
             state.isLoading = true;
             state.hasMore = true;
-
+            state.isLoadingList = false;
             // reset Read
             const holder = state.UserListHoder.find((item) => item.userList.name === action.payload);
             if (holder) {
@@ -71,14 +75,10 @@ const chatSlice = createSlice({
             state.chatRoom = null;
             const messages = action.payload || [];
 
-            if (messages.length > 0) {
-                state.chatMess = [...state.chatMess, ...messages];
-            }
+            const { merged, hasMore } = mergeChatData(state.chatMess, messages);
 
-            if (messages.length < 50) {
-                state.hasMore = false;
-            }
-
+            state.chatMess = merged;
+            state.hasMore = hasMore;
             state.isLoading = false;
         },
         isRoomChat: (state, action: PayloadAction<boolean>) => {
@@ -88,18 +88,17 @@ const chatSlice = createSlice({
             state.chatMess = [];
             const messages = action.payload.chatData || [];
 
-            if (state.chatRoom) {
-                if (messages.length > 0) {
-                    state.chatRoom.chatData = [
-                        ...state.chatRoom.chatData,
-                        ...messages,
-                    ];
-                }
-            }
+            if (state.chatRoom && state.chatRoom.name === action.payload.name) {
 
-            if (messages.length < 50) {
-                state.hasMore = false;
-            }
+                const { merged, hasMore } = mergeChatData(state.chatRoom.chatData, messages);
+                state.chatRoom.chatData = merged;
+                state.hasMore = hasMore;
+            } else
+                // lần đầu mở phòng (null) khớp phòng đang chọn gán mới
+                if (!state.selectedUser || state.selectedUser === action.payload.name) {
+                    state.chatRoom = action.payload;
+                    state.hasMore = messages.length >= 50;
+                }
 
             state.isLoading = false;
         },
@@ -204,11 +203,32 @@ const chatSlice = createSlice({
 
         setPage: (state) => {
             state.page = state.page + 1;
+            state.isLoading = true;
+        },
+        setLoadingList: (state, action: PayloadAction<boolean>) => {
+            state.isLoadingList = action.payload;
         }
     }
 })
 
+function mergeChatData(current: ChatMess[], incoming: ChatMess[]): {
+    merged: ChatMess[];
+    hasMore: boolean;
+} {
+    if (incoming.length === 0) {
+        return { merged: current, hasMore: false };
+    }
 
-export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom, setError, setPage } = chatSlice.actions;
+    const existingIds = new Set(current.map((m) => m.id));
+    const olderMessages = incoming.filter((m) => m.id == null || !existingIds.has(m.id));
+
+    return {
+        merged: [...current, ...olderMessages],
+        hasMore: incoming.length >= 50,
+    };
+}
+
+
+export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom, setError, setPage, setLoadingList } = chatSlice.actions;
 export default chatSlice.reducer;
 

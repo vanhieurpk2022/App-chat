@@ -225,10 +225,10 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                         if (mess.name === user) {
                             return (
                                 <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-column align-items-end me-3 ${mt} `}>
-                                    <div className={`bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ maxWidth: "calc(60% - 48px)" }}>
+                                    <div className={` bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ color: "#253652", maxWidth: "calc(60% - 48px)" }}>
                                         <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
                                     </div>
-                                    {error !== null ? (<span className="text-danger mt-1" style={{ fontSize: "0.75rem" }}>
+                                    {error !== null ? (<span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
                                         Xảy ra lỗi
                                     </span>) : (isLastOfGroup && (
                                         <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
@@ -239,14 +239,14 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                         }
                         return (
                             <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-row gap-4 ms-3 ${mt} `}>
-                                <div className="rounded-circle overflow-hidden mt-auto flex-shrink-0" style={{ height: 32, width: 32 }}>
+                                <div className=" rounded-circle overflow-hidden mt-auto flex-shrink-0" style={{ height: 32, width: 32 }}>
                                     {isLastOfGroup && (
                                         <img src={userImg} alt="" width="100%" height="100%" style={{ objectFit: "cover" }} />
                                     )}
                                 </div>
 
                                 <div style={{ maxWidth: "calc(60% - 48px)" }}>
-                                    <div className="bg-white shadow px-3 py-2 rounded-3">
+                                    <div className="border bg-white shadow px-3 py-2 rounded-3">
                                         {isRoom && isFirstOfGroup && (
                                             <>
                                                 <small className="text-secondary">{mess.name}</small>

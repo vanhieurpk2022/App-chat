@@ -38,7 +38,7 @@ export const isFile = (text: string): string => {
 
     if (CLOUDINARY_PREFIX.test(clean)) {
         if (clean.includes("/image/upload/")) return "img";
-        if (clean.includes("/video/upload/")) return "video";
+        if (clean.includes("/video/upload/")) return "img";
         return "file"; // /raw/upload/
     }
     if (clean.startsWith("https://")) return "link";

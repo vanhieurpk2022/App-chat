@@ -27,7 +27,7 @@ export default function RightProfile({ isRoom, countNumber = 0, title, chatRoom,
 
     return (
         <div className="d-flex flex-column h-100 bg-white">
-            <div className="d-flex flex-row align-items-center">
+            <div className="d-flex flex-row align-items-center border-bottom p-1">
                 {
                     showMember && isRoom ? <>
                         <div onClick={() => setShowMember(false)} className="btn btn-custom">
@@ -45,79 +45,89 @@ export default function RightProfile({ isRoom, countNumber = 0, title, chatRoom,
                 }
 
             </div>
-            <hr className="my-4 opacity-25" style={{ backgroundColor: "#E5EBE1" }} />
+            <div className="">
+                {showMember ?
+                    <ShowMember chatRoom={chatRoom} />
+                    :
+                    <div className="flex-grow-1 overflow-auto pb-3" style={{ minHeight: 0 }}>
+                        {/* Header */}
+                        <div >
+                            <div className="d-flex flex-column align-items-center justify-content-center pt-4">
+                                <div className="rounded-circle overflow-hidden shadow-sm mb-3 flex-shrink-0 d-flex align-items-center justify-content-center" style={{ width: "100px", height: "100px", backgroundColor: "#F0F3EC" }}>
+                                    <img src={isRoom ? roomImg : userImg} width={"56"} height={"56"} style={{ objectFit: "cover" }} alt="" />
+                                </div>
+                                <span className="fs-4 fw-semibold text-break text-center px-2">{title}</span>
+                                <span className="small">{isRoom ? "Cộng đồng" : ""}</span>
 
+                                <div className="d-flex flex-row justify-content-center mt-4 gap-2">
+                                    <div className="d-flex flex-column align-items-center gap-2 text-center" style={{ width: "80px" }}>
+                                        <button className="icon-button rounded-circle btn border-0 bg-secondary-subtle d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0"
+                                            style={{ cursor: "pointer", width: 48, height: 48 }}>
+                                            <Person size={"20"} />
+                                        </button>
+                                        <span className="text-secondary" style={{ fontSize: "0.8rem", lineHeight: 1.2 }}>Hồ sơ</span>
+                                    </div>
 
-            {showMember ?
-                <ShowMember chatRoom={chatRoom} />
-                :
-                <div className="flex-grow-1 overflow-auto pb-3" style={{ minHeight: 0 }}>
-                    {/* Header */}
-                    <div >
-                        <div className="d-flex flex-column align-items-center justify-content-center pt-4">
-                            <div className="rounded-circle overflow-hidden shadow-sm mb-3 flex-shrink-0 d-flex align-items-center justify-content-center" style={{ width: "100px", height: "100px", backgroundColor: "#F0F3EC" }}>
-                                <img src={isRoom ? roomImg : userImg} width={"56"} height={"56"} style={{ objectFit: "cover" }} alt="" />
+                                    <div className="d-flex flex-column align-items-center gap-2 text-center" style={{ width: "80px" }}>
+                                        <button className="icon-button rounded-circle btn border-0 bg-secondary-subtle d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0"
+                                            style={{ cursor: "pointer", width: 48, height: 48 }}>
+                                            <Bell size={"20"} />
+                                        </button>
+                                        <span className="text-secondary" style={{ fontSize: "0.8rem", lineHeight: 1.2 }}>Thông báo</span>
+                                    </div>
+
+                                    <div className="d-flex flex-column align-items-center gap-2 text-center" style={{ width: "80px" }}>
+                                        <button className="icon-button rounded-circle btn border-0 bg-secondary-subtle d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0"
+                                            style={{ cursor: "pointer", width: 48, height: 48 }}>
+                                            <PersonAdd size={"20"} />
+                                        </button>
+                                        <span className="text-secondary" style={{ fontSize: "0.8rem", lineHeight: 1.2 }}>Tạo nhóm trò chuyện</span>
+                                    </div>
+
+                                </div>
+
                             </div>
-                            <span className="fs-4 fw-semibold text-break text-center px-2">{title}</span>
-                            <span className="small">{isRoom ? "Cộng đồng" : ""}</span>
+                        </div >
 
-                            <div className="d-flex flex-row justify-content-center mt-4 gap-2">
-                                <div className="d-flex flex-column align-items-center gap-2 text-center" style={{ width: "80px" }}>
-                                    <button className="icon-button rounded-circle btn border-0 bg-secondary-subtle d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0"
-                                        style={{ cursor: "pointer", width: 48, height: 48 }}>
-                                        <Person size={"20"} />
+
+                        {isRoom &&
+                            <>
+
+                                <div className="w-100 mt-3 mb-3 opacity-25 bg-secondary" style={{ height: '7px' }}></div>
+
+                                <div className="d-flex flex-column mb-3">
+                                    <span className="px-3 mb-1 fs-6 fw-semibold">Thành viên</span>
+                                    <button onClick={() => handleShowMember()} className="btn btn-custom border-0 rounded-3 d-flex flex-row gap-3 px-3 py-2 align-items-center">
+                                        <People size={20} className="flex-shrink-0" />
+                                        <span>{countNumber} thành viên</span>
                                     </button>
-                                    <span className="text-secondary" style={{ fontSize: "0.8rem", lineHeight: 1.2 }}>Hồ sơ</span>
                                 </div>
+                            </>
+                        }
 
-                                <div className="d-flex flex-column align-items-center gap-2 text-center" style={{ width: "80px" }}>
-                                    <button className="icon-button rounded-circle btn border-0 bg-secondary-subtle d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0"
-                                        style={{ cursor: "pointer", width: 48, height: 48 }}>
-                                        <Bell size={"20"} />
-                                    </button>
-                                    <span className="text-secondary" style={{ fontSize: "0.8rem", lineHeight: 1.2 }}>Thông báo</span>
-                                </div>
+                        {/* đổ userList thành viên có trong nhóm */}
+                        <RightProfileMain />
 
-                                <div className="d-flex flex-column align-items-center gap-2 text-center" style={{ width: "80px" }}>
-                                    <button className="icon-button rounded-circle btn border-0 bg-secondary-subtle d-inline-flex align-items-center justify-content-center p-0 flex-shrink-0"
-                                        style={{ cursor: "pointer", width: 48, height: 48 }}>
-                                        <PersonAdd size={"20"} />
-                                    </button>
-                                    <span className="text-secondary" style={{ fontSize: "0.8rem", lineHeight: 1.2 }}>Tạo nhóm trò chuyện</span>
-                                </div>
+                        {/* Thao tác */}
 
-                            </div>
+                        {isRoom ?
+                            <>
 
-                        </div>
-                    </div >
-                    <hr className="my-4 opacity-25 w-100" />
+                                <div className="w-100 mt-3 mb-3 opacity-25 bg-secondary" style={{ height: '7px' }}></div>
 
-                    {isRoom &&
-                        <div className="d-flex flex-column mb-3">
-                            <span className="px-3 mb-1 fs-6 fw-semibold">Thành viên</span>
-                            <button onClick={() => handleShowMember()} className="btn btn-custom border-0 rounded-3 d-flex flex-row gap-3 px-3 py-2 align-items-center">
-                                <People size={20} className="flex-shrink-0" />
-                                <span>{countNumber} thành viên</span>
-                            </button>
-                        </div>
+                                <button className="btn-custom btn border-0 rounded-3 text-start text-danger d-flex align-items-center gap-3 px-3 py-2 w-100" onClick={onChangeModal}>
+                                    <Trash size={20} className="flex-shrink-0" />
+                                    <span className="fs-6 fw-normal">Rời phòng</span>
 
-                    }
-                    {/* đổ userList thành viên có trong nhóm */}
-                    <RightProfileMain />
-
-                    {/* Thao tác */}
-                    <hr className="my-4 opacity-25" />
-                    {isRoom ?
-                        <button className="btn-custom btn border-0 rounded-3 text-start text-danger d-flex align-items-center gap-3 px-3 py-2 w-100" onClick={onChangeModal}>
-                            <Trash size={20} className="flex-shrink-0" />
-                            <span className="fs-6 fw-normal">Rời phòng</span>
-                        </button>
-                        : ""}
+                                </button>
+                            </>
+                            : ""}
 
 
-                </div>
-            }
+                    </div>
+                }
 
+            </div>
             {onShowModal &&
                 <>
                     <div className="modal fade show d-block" tabIndex={-1} onClick={onChangeModal}>

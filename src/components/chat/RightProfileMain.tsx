@@ -14,6 +14,7 @@ const caretStyle = (open: boolean) => ({
 });
 
 const titleClass = "flex-grow-1 mb-0 fs-6 fw-semibold";
+const URL_REGEX = /https?:\/\/\S+/i;
 
 export default function RightProfileMain() {
     const { isRoom, chatMess, chatRoom } = useSelector((root: RootState) => root.chat);

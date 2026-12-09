@@ -10,10 +10,10 @@ import { formatClock, formatTime, nowString } from "../../model/formatTime";
 import { decodeEmoji, encodeEmoji, isEmojiOnly, isFile, isUrl } from "../../model/EncodingEmoji";
 import FilePreviewItem from "../utils/FilePreviewItem";
 import { cloudinaryService } from "../../services/cloudinaryService";
-import MessageContent from "../utils/MessageContent ";
 import send from "../../assets/send.svg"
 import userImg from "../../assets/User.svg"
 import { userService } from "../../services/userService"
+import MessageContent from "../utils/MessageContent";
 
 interface ChatMainProps {
     title?: string | null;
@@ -97,11 +97,11 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
         userService.checkUserOnline(selectedUser);
     }, [selectedUser, isRoom]);
 
-    const lastMess = messages.at(-1);
+    const last = messages.at(-1);
     // khi mình nhắn -> kéo scroll xuống max
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "instant" });
-    }, [lastMess?.id])
+        bottomRef.current?.scrollIntoView({ behavior: "instant" })
+    }, [last?.id])
 
     // highlight
     useEffect(() => {

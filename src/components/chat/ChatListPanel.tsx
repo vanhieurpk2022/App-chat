@@ -42,6 +42,7 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
             dispatch(setLoadingList(true));
             userService.getUserList();
         }
+
     }, [authUser])
 
     const handleSelectUser = (userName: string) => {
@@ -55,7 +56,6 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
         } else {
             chatService.chatPeopleGetMes(userName, 1);
         }
-
     };
 
     return (
@@ -100,7 +100,7 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
                     </div>
                 </> :
                     (searchFil.length > 0) ?
-                        (searchFil.map((user) => {
+                        (searchFil.map((user, i) => {
                             const rawContent = decodeEmoji(user.mes?.mes ?? "").trim();
                             const rawUrl = checkIsFile(rawContent);
                             const isRoom = user.mes?.type === 1;
@@ -109,16 +109,13 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
                                     `Bạn: ${rawUrl}`
                                     : isRoom ? `${user.mes?.name}: ${rawUrl}` : rawUrl;
 
-                            return (<Card onClick={() => handleSelectUser(user.userList.name)} key={user.userList.name} imgRoom={roomImg} imgUser={userImg} isCommunity={user.userList.type == 1}
+                            return (<Card onClick={() => handleSelectUser(user.userList.name)} key={`${user.userList.type}-${user.userList.name}-${i}`} imgRoom={roomImg} imgUser={userImg} isCommunity={user.userList.type == 1}
                                 name={user.userList.name} time={formatTime(user.userList.actionTime)} message={msg} isActive={selectedUser === user.userList.name} countMess={user.unReadCount} />
                             )
                         }))
                         : <div className="text-center">Không tìm thấy</div>
                 }
-
             </div>
-
-
         </div>
     );
 }

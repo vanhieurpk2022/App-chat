@@ -1,6 +1,6 @@
 import { nowString } from "../model/formatTime";
 import { wssEvent } from "../model/webSocketUrl";
-import { getNewMessage, selectChat, setPeopleMessage, setRoomMessage, setUsers, removeRoom, setOnline, setAccountExists, setJoinRoom, setCreateRoom, setError, setLoadingList } from "../store/chatSlice";
+import { getNewMessage, selectChat, setPeopleMessage, setRoomMessage, setUsers, removeRoom, setOnline, setAccountExists, setJoinRoom, setCreateRoom, setError } from "../store/chatSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -9,7 +9,7 @@ export function ChatSocketHandle(dispatch: AppDispatch) {
         chatSocket.on(wssEvent.GET_USER_LIST, (msg) => {
             if (msg.status === "success") {
                 dispatch(setUsers(msg.data));
-            } else dispatch(setLoadingList(false));
+            }
         }),
         chatSocket.on(wssEvent.CHAT_PEOPLE_GET_MES, (msg) => {
             if (msg.status === "success") {
@@ -64,8 +64,6 @@ export function ChatSocketHandle(dispatch: AppDispatch) {
                 dispatch(setCreateRoom(false));
             }
         })
-
-
 
     ]
     return () => offs.forEach((off) => off());

@@ -1,6 +1,5 @@
 import { wssEvent } from "../model/webSocketUrl";
 import { loginFailed, loginSuccess, logout } from "../store/authSlice";
-import { setAccountExists, setOnline } from "../store/chatSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -16,17 +15,15 @@ export function AuthSocketHandler(dispatch: AppDispatch) {
 
         chatSocket.on(wssEvent.LOGOUT, (msg) => {
             if (msg.status === "success") dispatch(logout());
-
         }),
 
         chatSocket.on(wssEvent.REGISTER, (msg) => {
-            // register
+            window.dispatchEvent(new CustomEvent("qmes:register", { detail: msg }));
         }),
 
         chatSocket.on(wssEvent.RE_LOGIN, () => {
             // RE LOGIN
         })
-
-    ]
+    ];
     return () => offs.forEach((off) => off());
 }

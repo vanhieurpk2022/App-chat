@@ -21,7 +21,7 @@ function App() {
         const cleanSocket = ChatSocketHandle(dispatch);
         const authSocket = AuthSocketHandler(dispatch);
 
-        dispatch(authService.login({ user: "nobihaza115", pass: "123456" }));
+        dispatch(authService.login({ user: "test", pass: "123456" }));
 
         return () => {
             cleanSocket();

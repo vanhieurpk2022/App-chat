@@ -40,6 +40,7 @@ const initialState: ChatTemp = {
     isLoadingList: false,
 }
 
+
 const chatSlice = createSlice({
     name: "chat",
     initialState,

@@ -1,24 +1,69 @@
-import { useState } from 'react';
+import { useEffect, useState } from "react";
+
+const NOTIFICATION_STORAGE_KEY = "qmes_settings_notifications";
+
+interface NotificationConfig {
+    directMessageNotif: boolean;
+    groupMessageNotif: boolean;
+    mentionOnlyInGroup: boolean;
+    callNotif: boolean;
+    friendRequestNotif: boolean;
+    soundEnabled: boolean;
+    notificationSound: string;
+    showMessagePreview: boolean;
+    emailDigest: boolean;
+    dndEnabled: boolean;
+    dndStart: string;
+    dndEnd: string;
+}
+
+const DEFAULT_NOTIFICATIONS: NotificationConfig = {
+    directMessageNotif: true,
+    groupMessageNotif: true,
+    mentionOnlyInGroup: false,
+    callNotif: true,
+    friendRequestNotif: true,
+    soundEnabled: true,
+    notificationSound: "default",
+    showMessagePreview: true,
+    emailDigest: false,
+    dndEnabled: false,
+    dndStart: "22:00",
+    dndEnd: "07:00",
+};
+
+function loadNotificationConfig(): NotificationConfig {
+    try {
+        const raw = localStorage.getItem(NOTIFICATION_STORAGE_KEY);
+        if (!raw) return DEFAULT_NOTIFICATIONS;
+        return { ...DEFAULT_NOTIFICATIONS, ...JSON.parse(raw) };
+    } catch {
+        return DEFAULT_NOTIFICATIONS;
+    }
+}
 
 export default function NotificationSettings() {
-    const [directMessageNotif, setDirectMessageNotif] = useState(true);
-    const [groupMessageNotif, setGroupMessageNotif] = useState(true);
-    const [mentionOnlyInGroup, setMentionOnlyInGroup] = useState(false);
-    const [callNotif, setCallNotif] = useState(true);
-    const [friendRequestNotif, setFriendRequestNotif] = useState(true);
-    const [soundEnabled, setSoundEnabled] = useState(true);
-    const [notificationSound, setNotificationSound] = useState('default');
-    const [showMessagePreview, setShowMessagePreview] = useState(true);
-    const [emailDigest, setEmailDigest] = useState(false);
-    const [dndEnabled, setDndEnabled] = useState(false);
-    const [dndStart, setDndStart] = useState('22:00');
-    const [dndEnd, setDndEnd] = useState('07:00');
-
+    const [config, setConfig] = useState<NotificationConfig>(() => loadNotificationConfig());
     const [savedNotice, setSavedNotice] = useState(false);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(NOTIFICATION_STORAGE_KEY, JSON.stringify(config));
+        } catch {
+        }
+    }, [config]);
 
     const triggerNotice = () => {
         setSavedNotice(true);
         setTimeout(() => setSavedNotice(false), 2500);
+    };
+
+    const updateField = <K extends keyof NotificationConfig>(
+        key: K,
+        value: NotificationConfig[K]
+    ) => {
+        setConfig((prev) => ({ ...prev, [key]: value }));
+        triggerNotice();
     };
 
     return (
@@ -42,17 +87,16 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3 border-bottom">
                         <div>
                             <div className="fw-semibold small">Tin nhắn trực tiếp</div>
-                            <div className="text-muted extra-small">Nhận thông báo khi có tin nhắn riêng từ đồng đội</div>
+                            <div className="text-muted extra-small">
+                                Nhận thông báo khi có tin nhắn riêng từ đồng đội
+                            </div>
                         </div>
                         <div className="form-check form-switch">
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={directMessageNotif}
-                                onChange={(e) => {
-                                    setDirectMessageNotif(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.directMessageNotif}
+                                onChange={(e) => updateField("directMessageNotif", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -60,17 +104,16 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3 border-bottom">
                         <div>
                             <div className="fw-semibold small">Tin nhắn nhóm</div>
-                            <div className="text-muted extra-small">Nhận thông báo từ các nhóm dự án bạn tham gia</div>
+                            <div className="text-muted extra-small">
+                                Nhận thông báo từ các nhóm dự án bạn tham gia
+                            </div>
                         </div>
                         <div className="form-check form-switch">
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={groupMessageNotif}
-                                onChange={(e) => {
-                                    setGroupMessageNotif(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.groupMessageNotif}
+                                onChange={(e) => updateField("groupMessageNotif", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -78,18 +121,17 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3 border-bottom">
                         <div>
                             <div className="fw-semibold small">Chỉ báo khi được nhắc tên (@mention)</div>
-                            <div className="text-muted extra-small">Giảm làm phiền trong các nhóm đông thành viên</div>
+                            <div className="text-muted extra-small">
+                                Giảm làm phiền trong các nhóm đông thành viên
+                            </div>
                         </div>
                         <div className="form-check form-switch">
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={mentionOnlyInGroup}
-                                disabled={!groupMessageNotif}
-                                onChange={(e) => {
-                                    setMentionOnlyInGroup(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.mentionOnlyInGroup}
+                                disabled={!config.groupMessageNotif}
+                                onChange={(e) => updateField("mentionOnlyInGroup", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -97,17 +139,16 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3 border-bottom">
                         <div>
                             <div className="fw-semibold small">Cuộc gọi thoại & video đến</div>
-                            <div className="text-muted extra-small">Đổ chuông và hiển thị cửa sổ cuộc gọi đến</div>
+                            <div className="text-muted extra-small">
+                                Đổ chuông và hiển thị cửa sổ cuộc gọi đến
+                            </div>
                         </div>
                         <div className="form-check form-switch">
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={callNotif}
-                                onChange={(e) => {
-                                    setCallNotif(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.callNotif}
+                                onChange={(e) => updateField("callNotif", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -115,17 +156,16 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3">
                         <div>
                             <div className="fw-semibold small">Lời mời kết nối danh bạ</div>
-                            <div className="text-muted extra-small">Báo khi có thành viên mới gửi lời mời kết nối</div>
+                            <div className="text-muted extra-small">
+                                Báo khi có thành viên mới gửi lời mời kết nối
+                            </div>
                         </div>
                         <div className="form-check form-switch">
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={friendRequestNotif}
-                                onChange={(e) => {
-                                    setFriendRequestNotif(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.friendRequestNotif}
+                                onChange={(e) => updateField("friendRequestNotif", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -137,17 +177,16 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3 border-bottom">
                         <div>
                             <div className="fw-semibold small">Âm thanh thông báo</div>
-                            <div className="text-muted extra-small">Phát âm báo khi nhận tin nhắn mới</div>
+                            <div className="text-muted extra-small">
+                                Phát âm báo khi nhận tin nhắn mới
+                            </div>
                         </div>
                         <div className="form-check form-switch">
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={soundEnabled}
-                                onChange={(e) => {
-                                    setSoundEnabled(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.soundEnabled}
+                                onChange={(e) => updateField("soundEnabled", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -155,17 +194,16 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3 border-bottom gap-3">
                         <div>
                             <div className="fw-semibold small">Kiểu chuông thông báo</div>
-                            <div className="text-muted extra-small">Chọn âm thanh báo tin nhắn yêu thích</div>
+                            <div className="text-muted extra-small">
+                                Chọn âm thanh báo tin nhắn yêu thích
+                            </div>
                         </div>
                         <select
                             className="form-select form-select-sm"
-                            style={{ width: '190px' }}
-                            value={notificationSound}
-                            disabled={!soundEnabled}
-                            onChange={(e) => {
-                                setNotificationSound(e.target.value);
-                                triggerNotice();
-                            }}
+                            style={{ width: "190px" }}
+                            value={config.notificationSound}
+                            disabled={!config.soundEnabled}
+                            onChange={(e) => updateField("notificationSound", e.target.value)}
                         >
                             <option value="default">Mặc định</option>
                             <option value="chime">Chuông gió</option>
@@ -177,17 +215,16 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3 border-bottom">
                         <div>
                             <div className="fw-semibold small">Xem trước nội dung tin nhắn</div>
-                            <div className="text-muted extra-small">Hiển thị đoạn trích nội dung tin nhắn trên thông báo nổi</div>
+                            <div className="text-muted extra-small">
+                                Hiển thị đoạn trích nội dung tin nhắn trên thông báo nổi
+                            </div>
                         </div>
                         <div className="form-check form-switch">
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={showMessagePreview}
-                                onChange={(e) => {
-                                    setShowMessagePreview(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.showMessagePreview}
+                                onChange={(e) => updateField("showMessagePreview", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -195,17 +232,16 @@ export default function NotificationSettings() {
                     <div className="d-flex justify-content-between align-items-center py-3">
                         <div>
                             <div className="fw-semibold small">Tóm tắt qua Email</div>
-                            <div className="text-muted extra-small">Gửi email tổng hợp tin nhắn bị lỡ khi bạn ngoại tuyến</div>
+                            <div className="text-muted extra-small">
+                                Gửi email tổng hợp tin nhắn bị lỡ khi bạn ngoại tuyến
+                            </div>
                         </div>
                         <div className="form-check form-switch">
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={emailDigest}
-                                onChange={(e) => {
-                                    setEmailDigest(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.emailDigest}
+                                onChange={(e) => updateField("emailDigest", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -223,11 +259,8 @@ export default function NotificationSettings() {
                             <input
                                 className="form-check-input"
                                 type="checkbox"
-                                checked={dndEnabled}
-                                onChange={(e) => {
-                                    setDndEnabled(e.target.checked);
-                                    triggerNotice();
-                                }}
+                                checked={config.dndEnabled}
+                                onChange={(e) => updateField("dndEnabled", e.target.checked)}
                             />
                         </div>
                     </div>
@@ -238,12 +271,9 @@ export default function NotificationSettings() {
                             <input
                                 type="time"
                                 className="form-control form-control-sm"
-                                value={dndStart}
-                                disabled={!dndEnabled}
-                                onChange={(e) => {
-                                    setDndStart(e.target.value);
-                                    triggerNotice();
-                                }}
+                                value={config.dndStart}
+                                disabled={!config.dndEnabled}
+                                onChange={(e) => updateField("dndStart", e.target.value)}
                             />
                         </div>
                         <div className="col-md-6">
@@ -251,12 +281,9 @@ export default function NotificationSettings() {
                             <input
                                 type="time"
                                 className="form-control form-control-sm"
-                                value={dndEnd}
-                                disabled={!dndEnabled}
-                                onChange={(e) => {
-                                    setDndEnd(e.target.value);
-                                    triggerNotice();
-                                }}
+                                value={config.dndEnd}
+                                disabled={!config.dndEnabled}
+                                onChange={(e) => updateField("dndEnd", e.target.value)}
                             />
                         </div>
                     </div>
@@ -278,9 +305,9 @@ export default function NotificationSettings() {
                             <span className="text-muted extra-small">Vừa xong</span>
                         </div>
                         <div className="text-muted small">
-                            {showMessagePreview
-                                ? 'Chào An! Mình vừa hoàn thiện hướng hình ảnh cho website Mộc...'
-                                : 'Bạn có 1 tin nhắn mới'}
+                            {config.showMessagePreview
+                                ? "Chào An! Mình vừa hoàn thiện hướng hình ảnh cho website Mộc..."
+                                : "Bạn có 1 tin nhắn mới"}
                         </div>
                     </div>
                 </div>
@@ -288,8 +315,16 @@ export default function NotificationSettings() {
                 <div className="card-box">
                     <h6 className="fw-bold mb-2">Trạng thái hiện tại</h6>
                     <div className="d-flex align-items-center gap-2 small">
-                        <span className={`badge ${dndEnabled ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'}`}>
-                            {dndEnabled ? `Tắt tiếng (${dndStart} - ${dndEnd})` : 'Đang bật thông báo'}
+                        <span
+                            className={`badge ${
+                                config.dndEnabled
+                                    ? "bg-danger-subtle text-danger"
+                                    : "bg-success-subtle text-success"
+                            }`}
+                        >
+                            {config.dndEnabled
+                                ? `Tắt tiếng (${config.dndStart} - ${config.dndEnd})`
+                                : "Đang bật thông báo"}
                         </span>
                     </div>
                 </div>

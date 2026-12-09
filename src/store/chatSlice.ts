@@ -17,6 +17,8 @@ export interface ChatTemp {
     joinRoom: boolean | null;
     createRoom: boolean | null;
     error: string | null;
+    page: number;
+    hasMore: boolean;
 }
 const initialState: ChatTemp = {
     UserListHoder: [],
@@ -32,6 +34,8 @@ const initialState: ChatTemp = {
     joinRoom: null,
     createRoom: null,
     error: null,
+    page: 1,
+    hasMore: true,
 }
 
 const chatSlice = createSlice({
@@ -47,6 +51,7 @@ const chatSlice = createSlice({
             }));
         },
         selectChat: (state, action: PayloadAction<string | null>) => {
+            state.page = 2;
             state.selectedUser = action.payload;
             if (state.selectedUser !== action.payload) {
                 state.isOnline = false;
@@ -54,6 +59,7 @@ const chatSlice = createSlice({
             state.isOnline = false;
             state.chatMess = [];
             state.isLoading = true;
+            state.hasMore = true;
 
             // reset Read
             const holder = state.UserListHoder.find((item) => item.userList.name === action.payload);
@@ -62,8 +68,17 @@ const chatSlice = createSlice({
             }
         },
         setPeopleMessage: (state, action: PayloadAction<ChatMess[]>) => {
-            state.chatRoom = null;;
-            state.chatMess = action.payload;
+            state.chatRoom = null;
+            const messages = action.payload || [];
+
+            if (messages.length > 0) {
+                state.chatMess = [...state.chatMess, ...messages];
+            }
+
+            if (messages.length < 50) {
+                state.hasMore = false;
+            }
+
             state.isLoading = false;
         },
         isRoomChat: (state, action: PayloadAction<boolean>) => {
@@ -71,7 +86,21 @@ const chatSlice = createSlice({
         },
         setRoomMessage: (state, action: PayloadAction<ChatPeopleFormat>) => {
             state.chatMess = [];
-            state.chatRoom = action.payload;
+            const messages = action.payload.chatData || [];
+
+            if (state.chatRoom) {
+                if (messages.length > 0) {
+                    state.chatRoom.chatData = [
+                        ...state.chatRoom.chatData,
+                        ...messages,
+                    ];
+                }
+            }
+
+            if (messages.length < 50) {
+                state.hasMore = false;
+            }
+
             state.isLoading = false;
         },
         // khi tin nhắn != selectedUser (Nhận tin nhắn đến)
@@ -171,11 +200,15 @@ const chatSlice = createSlice({
         },
         setError: (state, action: PayloadAction<string | null>) => {
             state.error = action.payload;
+        },
+
+        setPage: (state) => {
+            state.page = state.page + 1;
         }
     }
 })
 
 
-export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom, setError } = chatSlice.actions;
+export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom, setError, setPage } = chatSlice.actions;
 export default chatSlice.reducer;
 

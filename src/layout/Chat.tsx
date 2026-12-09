@@ -48,23 +48,6 @@ export default function Chat() {
         setRightProfile(null);
     }
 
-    // const { file, img, other } = useMemo(() => {
-    //     const file: string[] = [];
-    //     const img: string[] = [];
-    //     const other: string[] = [];
-
-    //     for (const item of view.messages) {
-    //         if (!isUrl(item.mes)) continue;
-    //         switch (isFile(item.mes)) {
-    //             case "file": file.push(item.mes); break;
-    //             case "img": img.push(item.mes); break;
-    //             case "video": file.push(item.mes); break;
-    //             default: other.push(item.mes);
-    //         }
-    //     }
-    //     return { file, img, other };
-    // }, [view.messages]);
-
     return <>
         {/* <NotifyDisconnect /> */}
         <div className="d-flex vh-100">

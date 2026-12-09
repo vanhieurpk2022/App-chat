@@ -22,7 +22,7 @@ interface ChatListPanelProps {
 
 export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) {
     const dispatch = useDispatch<AppDispatch>();
-    const { UserListHoder, selectedUser } = useSelector((state: RootState) => state.chat);
+    const { UserListHoder, selectedUser, page, hasMore } = useSelector((state: RootState) => state.chat);
     const authUser = useSelector((state: RootState) => state.auth.user);
     const [showRoomModal, setShowRoomModal] = useState(false);
     const [showMessageModal, setShowMessageModal] = useState(false);

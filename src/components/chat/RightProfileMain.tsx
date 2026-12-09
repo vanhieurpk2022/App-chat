@@ -27,7 +27,7 @@ export default function RightProfileMain() {
     const [imageFilter, fileFilter] = ["img", "file"].map((type) =>
         define.filter((mess) => isFile(mess.mes) === type).slice(0, 3)
     );
-    const otherLink = define.filter((item) => !isFile(item.mes)).flatMap((item) => linkify.find(item.mes, "url").map((link) => link.value));
+    const otherLink = define.filter((item) => !isFile(item.mes)).flatMap((item) => linkify.find(item.mes, "url").map((link) => link.value)).slice(0, 3);
 
     return (
         <div className="d-flex gap-3 mt-3 flex-column">

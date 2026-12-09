@@ -77,7 +77,7 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
                         </div>
                     </div>
 
-                    <div className="d-flex flex-row gap-4 ">
+                    <div className="d-flex flex-row gap-4 justify-content-center">
                         <span className={`text-button  text-reset text-decoration-none rounded-3 p-2 small ${activeTab === "all" ? "active" : ""}`} onClick={() => setActiveTab("all")} style={{ cursor: "pointer" }} >Tất cả</span>
                         <span className={`text-button text-reset text-decoration-none p-2 rounded-3 p-2 small ${activeTab === "unread" ? "active" : ""}`} onClick={() => setActiveTab("unread")} style={{ cursor: "pointer" }}>Chưa đọc</span>
                         <span className={`text-button text-reset text-decoration-none p-2 rounded-3 p-2 small ${activeTab === "group" ? "active" : ""}`} onClick={() => setActiveTab("group")} style={{ cursor: "pointer" }}>Phòng</span>

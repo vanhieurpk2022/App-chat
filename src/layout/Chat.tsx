@@ -13,6 +13,7 @@ import RightSearch from "../components/chat/RightSearch";
 import { toast } from "sonner";
 import { roomService } from "../services/roomService";
 import { setError } from "../store/chatSlice";
+import UserInfo from "../components/auth/UserInfo";
 
 export default function Chat() {
     const dispatch = useDispatch();
@@ -51,15 +52,14 @@ export default function Chat() {
     return <>
         {/* <NotifyDisconnect /> */}
         <div className="d-flex vh-100">
-
-            <div style={{ width: "72px" }} className="flex-shrink-0">
-                <LeftSideBar isChat={true} />
+            <div style={{ width: "350px" }} className="flex-shrink-0 d-flex flex-column h-100">
+                <div className="flex-grow-1 d-flex justify-content-center">
+                    <ChatListPanel roomImg={users} userImg={user} />
+                </div>
+                <div className="w-100 flex-shrink-0 pt-2">
+                    <UserInfo imgUrl={user} />
+                </div>
             </div>
-
-            <div style={{ width: "350px" }} className="flex-shrink-0 p-3">
-                <ChatListPanel roomImg={users} userImg={user} />
-            </div>
-
             <div className="flex-grow-1 d-flex flex-column h-100 w-100" style={{ minWidth: 0 }}>
                 {selectedUser ?
                     <ChatMain onSearch={toggleSearch} imgUrl={isRoom ? users : user} isRoom={isRoom} countNumber={view.countNumber} messages={view.messages} title={view.title} isShow={rightProfile === "profile"} onShow={toggleProfile} />

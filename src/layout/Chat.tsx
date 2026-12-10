@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import ChatListPanel from "../components/chat/ChatListPanel";
 import ChatMain from "../components/chat/ChatMain";
 import RightProfile from "../components/chat/RightProfile";
-import LeftSideBar from "../components/utils/LeftSideBar";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 import ChatBlank from "../components/chat/ChatBlank";
@@ -50,10 +49,10 @@ export default function Chat() {
     }
 
     return <>
-        {/* <NotifyDisconnect /> */}
+        <NotifyDisconnect />
         <div className="d-flex vh-100">
             <div style={{ width: "350px" }} className="flex-shrink-0 d-flex flex-column h-100">
-                <div className="flex-grow-1 d-flex justify-content-center">
+                <div className="flex-grow-1 d-flex justify-content-center overflow-hidden" style={{ minWidth: 0, minHeight: 0 }}>
                     <ChatListPanel roomImg={users} userImg={user} />
                 </div>
                 <div className="w-100 flex-shrink-0 pt-2">

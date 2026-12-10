@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { UserList, UserListHoder } from "../model/User";
 import type { ChatMess, ChatPeopleFormat, Message } from "../model/Message";
+import type { SocketStatus } from "../wss/ChatWebSocket";
 
 // đang lấy cho cây panel
 export interface ChatTemp {
@@ -20,6 +21,7 @@ export interface ChatTemp {
     page: number;
     hasMore: boolean;
     isLoadingList: boolean;
+    wsStatus: SocketStatus;
 }
 const initialState: ChatTemp = {
     UserListHoder: [],
@@ -38,6 +40,10 @@ const initialState: ChatTemp = {
     page: 1,
     hasMore: true,
     isLoadingList: false,
+    wsStatus: "connecting" as SocketStatus,
+
+
+
 }
 
 
@@ -208,6 +214,9 @@ const chatSlice = createSlice({
         },
         setLoadingList: (state, action: PayloadAction<boolean>) => {
             state.isLoadingList = action.payload;
+        },
+        setWsStatus: (state, action: PayloadAction<SocketStatus>) => {
+            state.wsStatus = action.payload;
         }
     }
 })
@@ -230,6 +239,6 @@ function mergeChatData(current: ChatMess[], incoming: ChatMess[]): {
 }
 
 
-export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom, setError, setPage, setLoadingList } = chatSlice.actions;
+export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom, setError, setPage, setLoadingList, setWsStatus } = chatSlice.actions;
 export default chatSlice.reducer;
 

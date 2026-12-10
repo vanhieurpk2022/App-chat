@@ -23,7 +23,7 @@ interface ChatListPanelProps {
 export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) {
     const dispatch = useDispatch<AppDispatch>();
     const { UserListHoder, selectedUser, isLoadingList } = useSelector((state: RootState) => state.chat);
-    const authUser = useSelector((state: RootState) => state.auth.user);
+    const { user, status, error, isAuthenticated } = useSelector((state: RootState) => state.auth);
     const [showRoomModal, setShowRoomModal] = useState(false);
     const [showMessageModal, setShowMessageModal] = useState(false);
     const [inputSearch, setInputSearch] = useState<string>("");
@@ -34,16 +34,17 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
         if (activeTab === "group") return item.userList?.type === 1;
         return true; // Trường hợp "all"
     });
+    const authUser = user ?? "";
     const keyword = inputSearch.trim().toLowerCase();
     const searchFil = keyword ? userListTags.filter((item) => item.userList.name.toLowerCase().includes(keyword)) : userListTags;
 
     useEffect(() => {
-        if (authUser) {
+        if (user && isAuthenticated) {
             dispatch(setLoadingList(true));
             userService.getUserList();
         }
 
-    }, [authUser])
+    }, [user, isAuthenticated])
 
     const handleSelectUser = (userName: string) => {
         dispatch(selectChat(userName));
@@ -59,7 +60,7 @@ export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) 
     };
 
     return (
-        <div className="d-flex flex-column h-100 " style={{ minHeight: 0 }}>
+        <div className="d-flex flex-column h-100 w-100 p-3" style={{ minHeight: 0, minWidth: 0 }}>
             <div >
                 <div className="d-flex flex-column gap-3">
                     <span className="fs-3 fw-semibold">Trò chuyện</span>

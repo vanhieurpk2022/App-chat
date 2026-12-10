@@ -1,24 +1,24 @@
-import { memo } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMoon, faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { authService } from "../../services/authService";
 import { useNavigate } from "react-router";
+import { ROUTES } from "../../routes/route";
+import { removeLocalstorage } from "../../model/LoginSubcribe";
+import { logout } from "../../store/authSlice";
 
 interface UserInfoProps {
     imgUrl: string;
 }
 
-function UserInfo({ imgUrl }: UserInfoProps) {
+export default function UserInfo({ imgUrl }: UserInfoProps) {
     const navigate = useNavigate();
-
+    const dispatch = useDispatch();
     const handleLogout = () => {
         authService.logout();
-        // remove save local
-
-
-        navigate("/login");
+        dispatch(logout());
+        navigate(ROUTES.LOGIN);
     }
     const { user } = useSelector((root: RootState) => root.auth);
     return (
@@ -53,5 +53,3 @@ function UserInfo({ imgUrl }: UserInfoProps) {
         </div>
     );
 }
-
-export default memo(UserInfo);

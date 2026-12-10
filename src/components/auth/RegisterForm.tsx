@@ -10,8 +10,9 @@ export default function RegisterForm() {
     const [passwordConfirm, setPasswordConfirm] = useState<string>("");
     const [showPass, setShowPass] = useState(false);
     const [showPassConfirm, setShowPassConfirm] = useState(false);
-
     const [error, setError] = useState<string>("");
+
+
     return <>
         <div className="container vh-100 d-flex justify-content-center flex-column align-items-center mt-auto">
             <div className="p-3" style={{ width: "100%", maxWidth: "400px" }}>
@@ -29,7 +30,7 @@ export default function RegisterForm() {
                     <label className="form-label fw-semibold mb-2" style={{ fontSize: 13 }}>
                         Tên người dùng
                     </label>
-                    <input value={userName} onChange={(e) => setUserName(e.target.value)} type="password" className="form-control rounded-3 py-2 px-3" placeholder="Nhập tên tài khoản" autoComplete="current-password" style={{ fontSize: 16 }} />
+                    <input value={userName} onChange={(e) => setUserName(e.target.value)} type="text" className="form-control rounded-3 py-2 px-3" placeholder="Nhập tên tài khoản" autoComplete="current-password" style={{ fontSize: 16 }} />
                 </div>
                 <div className="mb-4">
                     <label className="form-label fw-semibold mb-2" style={{ fontSize: 13 }}>

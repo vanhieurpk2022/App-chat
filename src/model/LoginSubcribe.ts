@@ -1,4 +1,3 @@
-
 export const AUTH_KEY = "auth";
 
 export function loadSaved(authKey: string) {
@@ -15,7 +14,7 @@ export function persistAuth(store: any) {
     let last = {
         user: store.getState().auth.user,
         code: store.getState().auth.reLoginCode,
-    }
+    };
 
     return store.subscribe(() => {
         const { user, reLoginCode } = store.getState().auth;
@@ -26,11 +25,20 @@ export function persistAuth(store: any) {
         try {
             if (user && reLoginCode) {
                 localStorage.setItem(AUTH_KEY, JSON.stringify({ user, reLoginCode }));
-            } else {
-                localStorage.removeItem(AUTH_KEY)
+            } else if (!user && !reLoginCode) {
+                localStorage.removeItem(AUTH_KEY);
             }
         } catch (error) {
-
+            console.error("Lỗi lưu trạng thái đăng nhập:", error);
         }
-    })
+    });
+}
+
+export function removeLocalstorage() {
+    try {
+        localStorage.removeItem(AUTH_KEY);
+    } catch (error) {
+
+    }
+
 }

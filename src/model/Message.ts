@@ -7,6 +7,7 @@ export interface ChatMess {
     mes: string;
     createAt?: string;
     type: number;
+    flag?: number;
 }
 
 // bỏ vào holder

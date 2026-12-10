@@ -7,6 +7,7 @@ interface AuthState {
     pendingUser: string | null;
     status: "idle" | "loading" | "error" | "reconnecting";
     error: string | null;
+    isAuthenticated: boolean;
 }
 
 const saved = loadSaved(AUTH_KEY) ?? {};
@@ -16,7 +17,8 @@ const initialState: AuthState = {
     reLoginCode: saved.reLoginCode ?? null,
     pendingUser: null,
     status: "idle",
-    error: null
+    error: null,
+    isAuthenticated: false,
 };
 
 const authSlice = createSlice({
@@ -34,6 +36,7 @@ const authSlice = createSlice({
             state.pendingUser = null;
             state.status = "idle";
             state.error = null;
+            state.isAuthenticated = true;
         },
         loginFailed: (state, action: PayloadAction<string>) => {
             state.pendingUser = null;
@@ -47,14 +50,17 @@ const authSlice = createSlice({
             state.status = "idle";
             state.error = null;
         },
+
         reLoginStarted: (state) => {
             state.status = "reconnecting";
             state.error = null;
         },
+        // refesh code
         reLoginSuccess: (state, action: PayloadAction<string>) => {
             state.reLoginCode = action.payload;
             state.status = "idle";
             state.error = null;
+            state.isAuthenticated = true;
         },
         reLoginFailed: (state, action: PayloadAction<string>) => {
             state.user = null;
@@ -62,6 +68,10 @@ const authSlice = createSlice({
             state.pendingUser = null;
             state.status = "error";
             state.error = action.payload;
+        },
+        setStatus: (state) => {
+            state.error = null;
+            state.status = "idle";
         }
     }
 });
@@ -73,7 +83,8 @@ export const {
     logout,
     reLoginStarted,
     reLoginSuccess,
-    reLoginFailed
+    reLoginFailed,
+    setStatus
 } = authSlice.actions;
 
 export default authSlice.reducer;

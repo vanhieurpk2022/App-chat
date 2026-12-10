@@ -32,7 +32,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     const [showEmoji, setEmoij] = useState(false);
     const [inputMessage, setInputMessage] = useState<string>("");
     const bottomRef = useRef<HTMLDivElement>(null);
-    const { isLoading, selectedUser, highlightId, highlightKeyWord, isOnline, error, page, hasMore } = useSelector((state: RootState) => state.chat);
+    const { isLoading, selectedUser, highlightId, highlightKeyWord, isOnline, error, page, hasMore, wsStatus } = useSelector((state: RootState) => state.chat);
     const user = useSelector((state: RootState) => state.auth.user);
 
     // on Scroll
@@ -41,7 +41,6 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     const prevScrollHeightRef = useRef<number | null>(null);
     const prevScrollTopRef = useRef(0);
     const nearBottomRef = useRef(true);
-    const prevLastIdRef = useRef<ChatMess["id"] | undefined>(undefined);
 
     // đổi cuộc trò chuyện -> reset lại
     useEffect(() => {
@@ -91,6 +90,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     const MAX_FILE = 10;
     const [selectedFile, setSelectedFile] = useState<File[]>([]);
     const [loading, setLoading] = useState(false);
+    const hasContent = selectedFile.length > 0 || inputMessage.trim().length > 0;
 
     useEffect(() => {
         if (isRoom || !selectedUser) return;
@@ -122,6 +122,8 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
         if (!text && selectedFile.length === 0) return;
 
         let nextId = messages.at(-1)?.id ?? 0;
+        const isDisconnected = wsStatus === "error" || wsStatus === "disconnected";
+
         const sendOne = (content: string) => {
             chatService.sendChat(isRoom ? "room" : "people", selectedUser, content);
             dispatch(addOwnerMessage({
@@ -131,6 +133,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                 mes: content,
                 type: isRoom ? 1 : 0, // 0 = chat 1-1, 1 = phòng
                 createAt: nowString(),
+                ...(isDisconnected && { flag: 1 }),
             }));
         }
 
@@ -294,7 +297,9 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                                     <div className={` bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ color: "#253652", maxWidth: "calc(60% - 48px)" }}>
                                         <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
                                     </div>
-                                    {error !== null ? (<span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
+                                    {mess.flag === 1 ? <span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
+                                        Xảy ra lỗi
+                                    </span> : error !== null ? (<span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
                                         Xảy ra lỗi
                                     </span>) : (isLastOfGroup && (
                                         <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
@@ -381,7 +386,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                             style={{ cursor: "pointer" }}>
                             <EmojiSmile size={24} />
                         </button>
-                        {inputMessage.length === 0 ?
+                        {!hasContent ?
                             <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center rounded-3" onClick={() => sendIconLike("\u{1F44D}")}
                                 style={{ cursor: "pointer" }}>
                                 <HandThumbsUpFill className="text-warning" size={24} />

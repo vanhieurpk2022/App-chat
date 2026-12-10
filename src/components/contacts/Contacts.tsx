@@ -3,14 +3,25 @@ import { useNavigate } from 'react-router';
 import { useDispatch } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
+    faBriefcase,
+    faChevronRight,
+    faCircle,
+    faComment,
+    faEllipsis,
+    faEnvelope,
+    faLocationDot,
+    faPen,
+    faPhone,
+    faPlus,
+    faStar,
+    faUserGroup,
     faUserPlus,
+    faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 
 import LeftSideBar from '../utils/LeftSideBar';
-import { ContactsSidebar } from './ContactsSidebar';
 import ContactSearch from './ContactSearch';
 import ContactsList from './ContactsList';
-import ContactDetail from './ContactDetail';
 import { contactsData, type Contact } from './ContactsData';
 import type { AppDispatch } from '../../store/store';
 import { isRoomChat, selectChat } from '../../store/chatSlice';
@@ -246,13 +257,6 @@ export default function Contacts() {
     ).length;
 
     const favoriteCount = contacts.filter(item => item.favorite).length;
-
-    const groupItems = groups.map(group => ({
-        name: group,
-        memberCount: contacts.filter(contact =>
-            contact.groups.includes(group)
-        ).length
-    }));
 
     return (
         <div className="contacts-app">

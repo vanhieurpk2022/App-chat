@@ -1,6 +1,6 @@
 import './App.css';
 
-import { Routes, Route, Navigate } from 'react-router';
+import { Routes, Route } from 'react-router';
 
 import Chat from './layout/Chat';
 import { Toaster } from "sonner";

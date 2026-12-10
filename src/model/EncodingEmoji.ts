@@ -54,7 +54,7 @@ export const isUrl = (text: string): boolean => {
 
 export const metadataFile = (link: string) => {
     if (!link) return;
-    const [cleanUrl, hash] = link.trim().split("#");
+    const [hash] = link.trim().split("#");
     const params = new URLSearchParams(hash);
     const fileName = params.get("name");
     const bytes = Number(params.get("size") ?? 0);

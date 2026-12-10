@@ -1,4 +1,3 @@
-import type { MetaDataFile } from "../services/cloudinaryService";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];

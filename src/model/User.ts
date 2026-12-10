@@ -1,4 +1,4 @@
-import type { ChatMess, Message } from "./Message";
+import type { Message } from "./Message";
 
 export interface Account {
     user: string;

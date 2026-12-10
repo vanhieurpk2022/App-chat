@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import SearchBox from "./SearchBox";
 
 interface CardMessageProps {
     name: string;

@@ -1,5 +1,5 @@
 import { wssEvent } from "../model/webSocketUrl";
-import { loginFailed, loginSuccess, logout, registerFailed, registerSuccess, reLoginFailed, reLoginSuccess } from "../store/authSlice";
+import { loginFailed, loginSuccess, registerFailed, registerSuccess, reLoginFailed, reLoginSuccess } from "../store/authSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -13,7 +13,7 @@ export function AuthSocketHandler(dispatch: AppDispatch) {
             }
         }),
 
-        chatSocket.on(wssEvent.LOGOUT, (msg) => {
+        chatSocket.on(wssEvent.LOGOUT, () => {
         }),
 
         chatSocket.on(wssEvent.REGISTER, (msg) => {

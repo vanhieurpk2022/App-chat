@@ -1,8 +1,8 @@
-import { Bell, ChevronLeft, ExclamationTriangle, People, Person, PersonAdd, Trash } from "react-bootstrap-icons";
+import { Bell, ChevronLeft, People, Person, PersonAdd, Trash } from "react-bootstrap-icons";
 import RightProfileMain from "./RightProfileMain";
 import "../../css/RightProfile.css"
 import { ShowMember } from "../utils/ShowMember";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ChatPeopleFormat } from "../../model/Message";
 
 interface RightProfile {

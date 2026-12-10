@@ -1,11 +1,10 @@
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMoon, faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
+import { faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { authService } from "../../services/authService";
 import { useNavigate } from "react-router";
 import { ROUTES } from "../../routes/route";
-import { removeLocalstorage } from "../../model/LoginSubcribe";
 import { logout } from "../../store/authSlice";
 
 interface UserInfoProps {

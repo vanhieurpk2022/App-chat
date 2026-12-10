@@ -1,13 +1,13 @@
-import { CameraVideo, ChatDots, CircleFill, EmojiSmile, FileEarmarkText, HandThumbsUpFill, LayoutSidebarReverse, Person, PlusLg, Search, Telephone } from "react-bootstrap-icons";
+import { CameraVideo, ChatDots, CircleFill, EmojiSmile, HandThumbsUpFill, LayoutSidebarReverse, Person, PlusLg, Search, Telephone } from "react-bootstrap-icons";
 import EmojiPicker, { type EmojiClickData } from "emoji-picker-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChatMess } from "../../model/Message";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
 import { chatService } from "../../services/chatService";
-import { addOwnerMessage, setOnline, setPage } from "../../store/chatSlice";
+import { addOwnerMessage, setPage } from "../../store/chatSlice";
 import { formatClock, formatTime, nowString } from "../../model/formatTime";
-import { decodeEmoji, encodeEmoji, isEmojiOnly, isFile, isUrl } from "../../model/EncodingEmoji";
+import { decodeEmoji, encodeEmoji, isEmojiOnly } from "../../model/EncodingEmoji";
 import FilePreviewItem from "../utils/FilePreviewItem";
 import { cloudinaryService } from "../../services/cloudinaryService";
 import send from "../../assets/send.svg"

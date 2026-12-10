@@ -4,7 +4,7 @@ import { ROUTES } from "../../routes/route";
 import type { RootState } from "../../store/store";
 
 export default function ProtectedRoute() {
-    const { user, isAuthenticated } = useSelector((s: RootState) => s.auth);
+    const { isAuthenticated } = useSelector((s: RootState) => s.auth);
 
     if (!isAuthenticated) {
         return <Navigate to={ROUTES.LOGIN} replace />;

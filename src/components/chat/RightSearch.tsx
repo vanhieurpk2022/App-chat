@@ -1,4 +1,4 @@
-import { ChevronLeft, XLg } from "react-bootstrap-icons";
+import { XLg } from "react-bootstrap-icons";
 import SearchMessage from "./SearchMessage";
 
 interface RightSearchProps {

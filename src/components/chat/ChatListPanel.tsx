@@ -1,4 +1,4 @@
-import { use, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Card from "../utils/Card";
 import { userService } from "../../services/userService";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,7 +10,6 @@ import { checkIsFile, decodeEmoji } from "../../model/EncodingEmoji";
 import SearchBox from "../utils/SearchBox";
 import { PersonAdd } from "react-bootstrap-icons";
 import addPeople from "../../assets/addPeople.svg"
-import { Link } from "react-router";
 import RoomModal from "../utils/RoomModal";
 import MessageModal from "../utils/MessageModal";
 import type { UserListHoder } from "../../model/User";
@@ -23,7 +22,7 @@ interface ChatListPanelProps {
 export default function ChatListPanel({ roomImg, userImg }: ChatListPanelProps) {
     const dispatch = useDispatch<AppDispatch>();
     const { UserListHoder, selectedUser, isLoadingList } = useSelector((state: RootState) => state.chat);
-    const { user, status, error, isAuthenticated } = useSelector((state: RootState) => state.auth);
+    const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
     const [showRoomModal, setShowRoomModal] = useState(false);
     const [showMessageModal, setShowMessageModal] = useState(false);
     const [inputSearch, setInputSearch] = useState<string>("");

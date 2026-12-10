@@ -8,6 +8,7 @@ interface AuthState {
     status: "idle" | "loading" | "error" | "reconnecting";
     error: string | null;
     isAuthenticated: boolean;
+    isRegisterSuccess: boolean;
 }
 
 const saved = loadSaved(AUTH_KEY) ?? {};
@@ -19,6 +20,7 @@ const initialState: AuthState = {
     status: "idle",
     error: null,
     isAuthenticated: false,
+    isRegisterSuccess: false,
 };
 
 const authSlice = createSlice({
@@ -72,6 +74,19 @@ const authSlice = createSlice({
         setStatus: (state) => {
             state.error = null;
             state.status = "idle";
+        },
+        registerStarted: (state) => {
+            state.status = "loading";
+        }
+        ,
+        registerSuccess: (state) => {
+            state.status = "idle";
+            state.isRegisterSuccess = true;
+        },
+        registerFailed: (state, action: PayloadAction<string>) => {
+            state.status = "error";
+            state.error = action.payload;
+            state.isRegisterSuccess = false;
         }
     }
 });
@@ -84,7 +99,11 @@ export const {
     reLoginStarted,
     reLoginSuccess,
     reLoginFailed,
-    setStatus
+    setStatus,
+    registerStarted,
+    registerSuccess,
+    registerFailed
+
 } = authSlice.actions;
 
 export default authSlice.reducer;

@@ -1,5 +1,5 @@
 import { wssEvent } from "../model/webSocketUrl";
-import { loginFailed, loginSuccess, logout, reLoginFailed, reLoginSuccess } from "../store/authSlice";
+import { loginFailed, loginSuccess, logout, registerFailed, registerSuccess, reLoginFailed, reLoginSuccess } from "../store/authSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -17,7 +17,11 @@ export function AuthSocketHandler(dispatch: AppDispatch) {
         }),
 
         chatSocket.on(wssEvent.REGISTER, (msg) => {
-            window.dispatchEvent(new CustomEvent("qmes:register", { detail: msg }));
+            if (msg.status === "success") {
+                dispatch(registerSuccess());
+            } else {
+                dispatch(registerFailed(String("Tài khoản đã tồn tại.")));
+            }
         }),
 
         chatSocket.on(wssEvent.RE_LOGIN, (msg) => {

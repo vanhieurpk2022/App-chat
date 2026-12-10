@@ -6,6 +6,7 @@ import { authService } from "../../services/authService";
 import { useNavigate } from "react-router";
 import { ROUTES } from "../../routes/route";
 import { logout } from "../../store/authSlice";
+import { selectChat } from "../../store/chatSlice";
 
 interface UserInfoProps {
     imgUrl: string;
@@ -17,6 +18,7 @@ export default function UserInfo({ imgUrl }: UserInfoProps) {
     const handleLogout = () => {
         authService.logout();
         dispatch(logout());
+        dispatch(selectChat(null));
         navigate(ROUTES.LOGIN);
     }
     const { user } = useSelector((root: RootState) => root.auth);

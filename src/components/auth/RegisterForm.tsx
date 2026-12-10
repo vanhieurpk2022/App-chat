@@ -6,7 +6,7 @@ import { ROUTES } from "../../routes/route";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
 import { authService } from "../../services/authService";
-import { registerStarted, setStatus } from "../../store/authSlice";
+import { registerStarted, resetStatus, setStatus } from "../../store/authSlice";
 
 export default function RegisterForm() {
     const [userName, setUserName] = useState<string>("");
@@ -108,7 +108,7 @@ export default function RegisterForm() {
                         )} Đăng ký
                     </button>
                 </div>
-                <div className="text-center mt-2">Đã có tài khoản? <Link to={ROUTES.LOGIN} className="text-decoration-none">Đăng nhập</Link></div>
+                <div className="text-center mt-2">Đã có tài khoản? <Link to={ROUTES.LOGIN} onClick={() => dispatch(resetStatus())} className="text-decoration-none">Đăng nhập</Link></div>
             </div >
 
         </div >

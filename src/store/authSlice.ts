@@ -64,12 +64,11 @@ const authSlice = createSlice({
             state.error = null;
             state.isAuthenticated = true;
         },
-        reLoginFailed: (state, action: PayloadAction<string>) => {
+        reLoginFailed: (state) => {
             state.user = null;
             state.reLoginCode = null;
             state.pendingUser = null;
-            state.status = "error";
-            state.error = action.payload;
+            state.error = null;
         },
         setStatus: (state) => {
             state.error = null;
@@ -87,6 +86,10 @@ const authSlice = createSlice({
             state.status = "error";
             state.error = action.payload;
             state.isRegisterSuccess = false;
+        },
+        resetStatus: (state) => {
+            state.status = 'idle';
+            state.error = null;
         }
     }
 });
@@ -102,7 +105,8 @@ export const {
     setStatus,
     registerStarted,
     registerSuccess,
-    registerFailed
+    registerFailed,
+    resetStatus
 
 } = authSlice.actions;
 

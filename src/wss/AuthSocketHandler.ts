@@ -1,5 +1,5 @@
 import { wssEvent } from "../model/webSocketUrl";
-import { loginFailed, loginSuccess, registerFailed, registerSuccess, reLoginFailed, reLoginSuccess } from "../store/authSlice";
+import { loginFailed, loginSuccess, logout, registerFailed, registerSuccess, reLoginSuccess } from "../store/authSlice";
 import type { AppDispatch } from "../store/store";
 import { chatSocket } from "./ChatWebSocket";
 
@@ -28,7 +28,7 @@ export function AuthSocketHandler(dispatch: AppDispatch) {
             if (msg.status === "success") {
                 dispatch(reLoginSuccess(msg.data.RE_LOGIN_CODE));
             } else {
-                dispatch(reLoginFailed(String(msg.mes)));
+                dispatch(logout());
             }
         })
     ];

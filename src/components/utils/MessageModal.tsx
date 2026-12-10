@@ -9,15 +9,19 @@ interface MessageModalProps {
     onChangeModal: () => void;
 }
 export default function MessageModal({ onChangeModal }: MessageModalProps) {
-    const [messTo, setMessTo] = useState<string>("");
     const dispatch = useDispatch();
-    const { isAccountExists } = useSelector((root: RootState) => root.chat);
+    const [messTo, setMessTo] = useState<string>("");
+    const { isAccountExists, wsStatus } = useSelector((root: RootState) => root.chat);
     const [msg, setMsg] = useState("");
     const [isChecking, setIsChecking] = useState(false);
     const trimUser = messTo.trim()
     const handleCreateNewMess = () => {
         if (!trimUser || isChecking) return;
         setMsg("");
+        if (wsStatus !== "connected") {
+            setMsg("Mất kết nối server, vui lòng thử lại");
+            return;
+        }
         setIsChecking(true);
         dispatch(setAccountExists(null));
         userService.checkUserExits(trimUser)
@@ -52,7 +56,7 @@ export default function MessageModal({ onChangeModal }: MessageModalProps) {
                         <div className="modal-body mt-3">
                             <div className="d-flex flex-column">
                                 <span className="fw-semibold mb-2">Tên người dùng</span>
-                                <input autoFocus value={messTo} onChange={(e) => { setMessTo(e.target.value); if (msg) setMsg("") }} type="text" className="form-control " placeholder="Nhập tên người dùng ..." />
+                                <input autoFocus disabled={isChecking} value={messTo} onChange={(e) => { setMessTo(e.target.value); if (msg) setMsg("") }} type="text" className="form-control " placeholder="Nhập tên người dùng ..." />
                             </div>
                         </div>
                         {msg &&

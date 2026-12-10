@@ -2,17 +2,44 @@ import type { SocketResponse } from "./request";
 
 // src/lib/chatSocket.ts
 type Handler = (msg: SocketResponse<any>) => void;
-
+export type SocketStatus = "connecting" | "connected" | "error" | "disconnected";
 class ChatSocket {
     private ws: WebSocket | null = null;
     private handlers = new Map<string, Set<Handler>>();
+    onStatusChange?: (status: SocketStatus) => void;
 
     connect(): Promise<void> {
+        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+            this.onStatusChange?.("connected");
+            return Promise.resolve();
+        }
+        this.onStatusChange?.("connecting");
         return new Promise((resolve, reject) => {
+            let settled = false;
             this.ws = new WebSocket(import.meta.env.VITE_WS_URL);
 
-            this.ws.onopen = () => resolve();
-            this.ws.onerror = () => reject(new Error("Không kết nối được server"));
+            this.ws.onopen = () => {
+                this.onStatusChange?.("connected");
+                if (!settled) {
+                    settled = true;
+                    resolve();
+                }
+            };
+
+            this.ws.onerror = () => {
+                this.onStatusChange?.("error");
+                if (!settled) {
+                    settled = true;
+                    reject(new Error("Không kết nối được server"));
+                }
+            };
+            this.ws.onclose = () => {
+                this.onStatusChange?.("disconnected");
+                if (!settled) {
+                    settled = true;
+                    reject(new Error("Mất kết nối server"));
+                }
+            }
 
             this.ws.onmessage = (e) => {
                 const msg: SocketResponse<any> = JSON.parse(e.data);

@@ -14,21 +14,19 @@ export default function MessageModal({ onChangeModal }: MessageModalProps) {
     const { isAccountExists } = useSelector((root: RootState) => root.chat);
     const [msg, setMsg] = useState("");
     const [isChecking, setIsChecking] = useState(false);
-
+    const trimUser = messTo.trim()
     const handleCreateNewMess = () => {
-        const trimUser = messTo.trim()
         if (!trimUser || isChecking) return;
         setMsg("");
         setIsChecking(true);
         dispatch(setAccountExists(null));
         userService.checkUserExits(trimUser)
-        chatService.chatPeopleGetMes(trimUser, 1);
-
     }
 
     useEffect(() => {
         if (!isChecking || isAccountExists === null) return;
         if (isAccountExists) {
+            chatService.chatPeopleGetMes(trimUser, 1);
             dispatch(selectChat(messTo.trim()));
             dispatch(setAccountExists(null));
             onChangeModal();
@@ -62,8 +60,8 @@ export default function MessageModal({ onChangeModal }: MessageModalProps) {
                         }
 
                         <div className="modal-footer border-0 pt-0">
-                            <button type="button" className="btn btn-primary" onClick={handleCreateNewMess} disabled={isChecking || !messTo.trim()} >{isChecking ? "Đang tìm..." : "Bắt đầu"}</button>
-                            <button type="button" className="btn btn-secondary" onClick={onChangeModal}>Quay lại</button>
+                            <button type="button" className="btn text-white fw-semibold px-4 " style={{ backgroundColor: "#2D6A4F" }} onClick={handleCreateNewMess} disabled={isChecking || !messTo.trim()} >{isChecking ? "Đang tìm..." : "Bắt đầu"}</button>
+                            <button type="button" className="btn btn-secondary " onClick={onChangeModal}>Quay lại</button>
                         </div>
                     </div>
                 </div>

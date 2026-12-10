@@ -14,7 +14,7 @@ export function ShowMember({ chatRoom }: ShowMemeberProps) {
 
     return (
         <div className="d-flex flex-column gap-3 ">
-            <span className="fw-semibold text-secondary ms-2" style={{ fontSize: "0.85rem" }}>
+            <span className="fw-semibold text-secondary ms-2 mt-2" style={{ fontSize: "0.85rem" }}>
                 Danh sách thành viên ({chatRoom.userList.length})
             </span>
 

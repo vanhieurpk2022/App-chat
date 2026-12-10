@@ -1,9 +1,6 @@
-import { useState } from 'react';
-import LoginForm from './LoginForm';
-import RegisterForm from './RegisterForm';
 
 export default function AuthLayout() {
-    const [mode, setMode] = useState<'login' | 'register'>('login');
+    // const [mode, setMode] = useState<'login' | 'register'>('login');
 
     return (
         <div
@@ -28,12 +25,12 @@ export default function AuthLayout() {
                         </small>
                     </div>
                 </div>
-
+                {/* 
                 {mode === 'login' ? (
                     <LoginForm onSwitchToRegister={() => setMode('register')} />
                 ) : (
                     <RegisterForm onSwitchToLogin={() => setMode('login')} />
-                )}
+                )} */}
             </div>
         </div>
     );

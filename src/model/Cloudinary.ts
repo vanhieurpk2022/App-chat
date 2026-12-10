@@ -1,3 +1,5 @@
+import type { MetaDataFile } from "../services/cloudinaryService";
+
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 const MAX_IMAGE_MB = 5;
@@ -12,6 +14,7 @@ const MAX_MB: Record<MediaType, number> = { image: MAX_IMAGE_MB, video: MAX_VIDE
 export interface UploadResult {
     url: string;
     type: MediaType;
+    bytes: number;
 }
 
 export class Cloudinary {
@@ -53,6 +56,7 @@ export class Cloudinary {
         if (!res.ok) {
             throw new Error(data?.error?.message ?? "Upload thất bại");
         }
-        return { url: data.secure_url as string, type };
+        return { url: data.secure_url as string, type, bytes: data.bytes as number };
     }
+
 }

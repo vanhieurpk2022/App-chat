@@ -20,10 +20,11 @@ export const checkIsFile = (text: string): string => {
     const imageExts = [".png", ".jpg", ".jpeg", ".gif", ".webp"];
     const videoExts = [".mp4", ".mov", ".webm"];
     if (CLOUDINARY_PREFIX.test(text)) {
-        if (imageExts.some((ext) => text.endsWith(ext))) {
+        const cleanUrl = text.trim().split("#")[0].toLowerCase();
+        if (imageExts.some((ext) => cleanUrl.endsWith(ext))) {
             return "Gửi một hình ảnh";
         }
-        if (videoExts.some((ext) => text.endsWith(ext))) {
+        if (videoExts.some((ext) => cleanUrl.endsWith(ext))) {
             return "Gửi một video";
         }
         return "Gửi một tệp đính kèm";
@@ -32,17 +33,15 @@ export const checkIsFile = (text: string): string => {
 };
 
 export const isFile = (text: string): string => {
-    const imageExts = [".png", ".jpg", ".jpeg", ".gif", ".webp"];
-    const videoExts = [".mp4", ".mov", ".webm"];
-    if (CLOUDINARY_PREFIX.test(text)) {
-        if (imageExts.some((ext) => text.endsWith(ext))) {
-            return "img";
-        }
-        if (videoExts.some((ext) => text.endsWith(ext))) {
-            return "video";
-        }
-        return "file";
+    const clean = text.trim().split("#")[0]; // bỏ phần metadata
+    if (/\s/.test(clean)) return "";         // có khoảng trắng thì là chữ thường, không phải link thuần
+
+    if (CLOUDINARY_PREFIX.test(clean)) {
+        if (clean.includes("/image/upload/")) return "img";
+        if (clean.includes("/video/upload/")) return "img";
+        return "file"; // /raw/upload/
     }
+    if (clean.startsWith("https://")) return "link";
     return "";
 };
 
@@ -51,4 +50,17 @@ export const isUrl = (text: string): boolean => {
         return true;
     }
     return false;
+}
+
+export const metadataFile = (link: string) => {
+    if (!link) return;
+    const [cleanUrl, hash] = link.trim().split("#");
+    const params = new URLSearchParams(hash);
+    const fileName = params.get("name");
+    const bytes = Number(params.get("size") ?? 0);
+    const sizeText = bytes >= 1024 * 1024
+        ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+        : `${(bytes / 1024).toFixed(1)} KB`;
+
+    return { fileName, sizeText }
 }

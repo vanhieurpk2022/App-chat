@@ -1,157 +1,116 @@
-import React, { useEffect, useState } from 'react';
-import { authService } from '../../services/authService';
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useState } from "react";
+import { Link } from "react-router";
+import { ROUTES } from "../../routes/route";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "../../store/store";
+import { authService } from "../../services/authService";
+import { registerStarted, setStatus } from "../../store/authSlice";
 
-interface RegisterFormProps {
-    onSwitchToLogin: () => void;
-}
+export default function RegisterForm() {
+    const [userName, setUserName] = useState<string>("");
+    const [password, setPassword] = useState<string>("");
+    const [passwordConfirm, setPasswordConfirm] = useState<string>("");
+    const [showPass, setShowPass] = useState(false);
+    const [showPassConfirm, setShowPassConfirm] = useState(false);
+    const [errorPage, setErrorPage] = useState<string>("");
+    const { wsStatus } = useSelector((s: RootState) => s.chat);
+    const { status, isRegisterSuccess, error } = useSelector((s: RootState) => s.auth);
 
-export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
-    const [fullName, setFullName] = useState('');
-    const [username, setUsername] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const [error, setError] = useState<string | null>(null);
-    const [success, setSuccess] = useState(false);
-    const [submitting, setSubmitting] = useState(false);
-
-    useEffect(() => {
-        const handleRegisterResponse = (e: Event) => {
-            const customEvent = e as CustomEvent<{ status?: string; mes?: string }>;
-            const payload = customEvent.detail;
-            setSubmitting(false);
-
-            if (!payload) return;
-
-            if (payload.status === 'success') {
-                setError(null);
-                setSuccess(true);
-                setTimeout(() => {
-                    onSwitchToLogin();
-                }, 1200);
-            } else {
-                setSuccess(false);
-                setError(payload.mes || 'Đăng ký tài khoản thất bại.');
-            }
-        };
-
-        window.addEventListener('qmes:register', handleRegisterResponse);
-        return () => window.removeEventListener('qmes:register', handleRegisterResponse);
-    }, [onSwitchToLogin]);
-
-    const handleRegister = (e: React.FormEvent) => {
-        e.preventDefault();
-        setError(null);
-
-        const cleanName = fullName.trim();
-        const cleanUser = username.trim();
-
-        if (!cleanName || !cleanUser || !password) {
-            setError('Vui lòng điền đầy đủ tất cả các trường thông tin.');
+    const dispatch = useDispatch();
+    const handleRegister = () => {
+        if (!userName || !password || !passwordConfirm) {
+            setErrorPage("Vui lòng nhập đầy đủ thông tin");
             return;
         }
-
-        if (cleanUser.length < 3) {
-            setError('Tên đăng nhập phải có ít nhất 3 ký tự.');
+        if (password !== passwordConfirm) {
+            setErrorPage("Mật khẩu không khớp!");
             return;
         }
+        dispatch(registerStarted());
+        authService.register({ user: userName, pass: password })
+    }
 
-        if (password.length < 6) {
-            setError('Mật khẩu phải có ít nhất 6 ký tự.');
-            return;
-        }
+    const handleChange =
+        (setter: (v: string) => void) =>
+            (e: React.ChangeEvent<HTMLInputElement>) => {
+                setter(e.target.value);
+                setErrorPage("");
+                if (!error) dispatch(setStatus());
+            };
 
-        if (password !== confirmPassword) {
-            setError('Mật khẩu xác nhận không trùng khớp.');
-            return;
-        }
 
-        setSubmitting(true);
-        const sent = authService.register({ user: cleanUser, pass: password });
-        if (!sent) {
-            setSubmitting(false);
-            setError('Chưa kết nối được tới máy chủ. Vui lòng thử lại.');
-        }
-    };
+    return <>
+        <div className="container vh-100 d-flex justify-content-center flex-column align-items-center mt-auto">
+            <div className="p-3" style={{ width: "100%", maxWidth: "400px" }}>
+                <div>
 
-    return (
-        <form onSubmit={handleRegister}>
-            <div className="mb-3">
-                <h4 className="fw-bold mb-1">Tạo tài khoản mới</h4>
-                <p className="text-muted small">Tham gia không gian làm việc nhóm QMes</p>
-            </div>
+                    <div className="d-flex flex-row">
+                        <h3>Bắt đầu cùng </h3>
+                        <h1 className="text-primary">QMess</h1>
+                    </div>
 
-            {error && (
-                <div className="alert alert-danger py-2 px-3 small">
-                    <i className="bi bi-exclamation-circle me-2"></i>
-                    {error}
+                    <span className="small opacity-75">Chỉ cần tên người dùng và mật khẩu.</span>
                 </div>
-            )}
 
-            {success && (
-                <div className="alert alert-success py-2 px-3 small">
-                    <i className="bi bi-check-circle-fill me-2"></i>
-                    Đăng ký thành công! Đang chuyển sang trang đăng nhập...
+                <div className="mb-4 mt-3">
+                    <label className="form-label fw-semibold mb-2" style={{ fontSize: 13 }}>
+                        Tên người dùng
+                    </label>
+                    <input value={userName} onChange={handleChange(setUserName)} type="text" className="form-control rounded-3 py-2 px-3" placeholder="Nhập tên tài khoản" autoComplete="current-password" style={{ fontSize: 16 }} />
                 </div>
-            )}
+                <div className="mb-4">
+                    <label className="form-label fw-semibold mb-2" style={{ fontSize: 13 }}>
+                        Mật khẩu
+                    </label>
+                    <div className="position-relative">
+                        <input value={password} onChange={handleChange(setPassword)} type={showPass ? "text" : "password"} className="form-control rounded-3 py-2 px-3" placeholder="Nhập mật khẩu" autoComplete="current-password" style={{ fontSize: 16 }} />
+                        {showPass ?
+                            <FontAwesomeIcon className="position-absolute top-50 end-0 translate-middle-y me-3" icon={faEyeSlash} onClick={() => setShowPass((prev) => !prev)} />
+                            :
+                            <FontAwesomeIcon className="position-absolute top-50 end-0 translate-middle-y me-3" icon={faEye} onClick={() => setShowPass((prev) => !prev)} />
+                        }
+                    </div>
+                </div>
+                <div className="mb-4">
+                    <label className="form-label fw-semibold mb-2" style={{ fontSize: 13 }}>
+                        Xác nhận mật khẩu
+                    </label>
+                    <div className="position-relative">
+                        <input value={passwordConfirm} onChange={handleChange(setPasswordConfirm)} type={showPassConfirm ? "text" : "password"} className="form-control rounded-3 py-2 px-3" placeholder="Nhập xác nhận mật khẩu" autoComplete="current-password" style={{ fontSize: 16 }} />
+                        {showPassConfirm ?
+                            <FontAwesomeIcon className="position-absolute top-50 end-0 translate-middle-y me-3" icon={faEyeSlash} onClick={() => setShowPassConfirm((prev) => !prev)} />
+                            :
+                            <FontAwesomeIcon className="position-absolute top-50 end-0 translate-middle-y me-3" icon={faEye} onClick={() => setShowPassConfirm((prev) => !prev)} />
+                        }
+                    </div>
+                </div>
+                <div className="text-center small text-danger mb-2 ">
+                    {wsStatus === "error" || wsStatus === "disconnected"
+                        ? "Đã có lỗi xảy ra, vui lòng thử lại."
+                        : status === "error"
+                            ? error
+                            : errorPage}
+                </div>
+                {isRegisterSuccess && <div className="text-center small text-success mb-2 ">
+                    Đăng kí thành công
+                </div>}
 
-            <div className="mb-3">
-                <label className="form-label small fw-semibold">Họ và tên hiển thị</label>
-                <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                />
-            </div>
+                <div className="mt-2" style={{ height: "50px" }}>
+                    <button className="btn btn-primary w-100 h-100 fw-semibold" disabled={status === "loading"} onClick={handleRegister}>
+                        {status === "loading" && (
+                            <span
+                                className="spinner-border spinner-border-sm text-light"
+                                role="status"
+                                aria-hidden="true"
+                            />
+                        )} Đăng ký
+                    </button>
+                </div>
+                <div className="text-center mt-2">Đã có tài khoản? <Link to={ROUTES.LOGIN} className="text-decoration-none">Đăng nhập</Link></div>
+            </div >
 
-            <div className="mb-3">
-                <label className="form-label small fw-semibold">Tên đăng nhập</label>
-                <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                />
-            </div>
-
-            <div className="mb-3">
-                <label className="form-label small fw-semibold">Mật khẩu</label>
-                <input
-                    type="password"
-                    className="form-control form-control-sm"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-            </div>
-
-            <div className="mb-4">
-                <label className="form-label small fw-semibold">Xác nhận mật khẩu</label>
-                <input
-                    type="password"
-                    className="form-control form-control-sm"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                />
-            </div>
-
-            <button
-                type="submit"
-                className="btn btn-primary btn-sm w-100 py-2 fw-semibold rounded-3"
-                disabled={success || submitting}
-            >
-                {submitting ? 'Đang đăng ký...' : 'Đăng ký tài khoản'}
-            </button>
-
-            <div className="text-center mt-4 small text-muted">
-                Đã có tài khoản?{' '}
-                <button
-                    type="button"
-                    className="btn btn-link btn-sm p-0 text-decoration-none fw-semibold"
-                    onClick={onSwitchToLogin}
-                >
-                    Đăng nhập
-                </button>
-            </div>
-        </form>
-    );
+        </div >
+    </>
 }

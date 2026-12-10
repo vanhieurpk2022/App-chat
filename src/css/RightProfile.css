@@ -19,3 +19,16 @@
     background-color: #DBEAFE !important;
 
 }
+
+.btn-rightProfile:hover {
+    background-color: rgb(173, 169, 169) !important;
+}
+
+
+.image-thumb:hover img {
+    filter: brightness(0.8);
+}
+
+.file-thumb:hover {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+}

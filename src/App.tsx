@@ -13,16 +13,30 @@ import type { RootState } from './store/store';
 import { useEffect } from 'react';
 import { resetStatus } from './store/authSlice';
 import { resetStatusChat } from './store/chatSlice';
+import { chatSocket } from './wss/ChatWebSocket';
 
 function App() {
     const dispatch = useDispatch();
     const { wsStatus } = useSelector((s: RootState) => s.chat)
     useEffect(() => {
+        let reconnectTimer: ReturnType<typeof setTimeout>;
+
         if (wsStatus === "disconnected" || wsStatus === "error") {
             dispatch(resetStatus());
-            dispatch(resetStatusChat())
+            dispatch(resetStatusChat());
+
+            reconnectTimer = setTimeout(() => {
+                chatSocket.connect();
+            }, 15000);
         }
-    }, [wsStatus])
+
+        return () => {
+            if (reconnectTimer) {
+                clearTimeout(reconnectTimer);
+            }
+        };
+    }, [wsStatus, dispatch]);
+
     return (
         <div id="app-container">
             <Toaster position="top-right" richColors />

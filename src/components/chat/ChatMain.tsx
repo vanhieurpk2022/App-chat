@@ -98,10 +98,16 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     }, [selectedUser, isRoom]);
 
     const last = messages.at(-1);
-    // khi mình nhắn -> kéo scroll xuống max
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "instant" })
-    }, [last?.id])
+        if (!isInitialScrollDoneRef.current || prevScrollHeightRef.current !== null) return;
+
+        const isMyMessage = last?.name === user;
+
+        if (nearBottomRef.current || isMyMessage) {
+            bottomRef.current?.scrollIntoView({ behavior: "instant" });
+        }
+    }, [messages.length, last?.id, last?.mes, last?.name, user]);
+
 
     // highlight
     useEffect(() => {

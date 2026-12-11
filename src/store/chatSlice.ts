@@ -43,7 +43,6 @@ const initialState: ChatTemp = {
     wsStatus: "connecting" as SocketStatus,
 
 
-
 }
 
 
@@ -82,7 +81,7 @@ const chatSlice = createSlice({
             state.chatRoom = null;
             const messages = action.payload || [];
 
-            const { merged, hasMore } = mergeChatData(state.chatMess, messages);
+            const { merged, hasMore } = mergeChatData(state.chatMess, messages, false);
 
             state.chatMess = merged;
             state.hasMore = hasMore;
@@ -97,7 +96,7 @@ const chatSlice = createSlice({
 
             if (state.chatRoom && state.chatRoom.name === action.payload.name) {
 
-                const { merged, hasMore } = mergeChatData(state.chatRoom.chatData, messages);
+                const { merged, hasMore } = mergeChatData(state.chatRoom.chatData, messages, true);
                 state.chatRoom.chatData = merged;
                 state.hasMore = hasMore;
             } else
@@ -165,7 +164,7 @@ const chatSlice = createSlice({
         // bản thân gửi tin nhắn đi
         // đẩy việc thêm createdAt lên
         addOwnerMessage: (state, action: PayloadAction<ChatMess>) => {
-            if (state.isRoom) state.chatRoom?.chatData.unshift(action.payload);
+            if (state.isRoom) state.chatRoom?.chatData.push(action.payload);
             else state.chatMess.unshift(action.payload);
 
             if (state.selectedUser) {
@@ -179,6 +178,16 @@ const chatSlice = createSlice({
                     // di chuyển tin nhắn lên đầu
                     state.UserListHoder.splice(targetIndex, 1);
                     state.UserListHoder.unshift(holder);
+                } else {
+                    state.UserListHoder.unshift({
+                        userList: {
+                            name: state.selectedUser,
+                            type: action.payload.type,
+                            actionTime: action.payload.createAt ?? ""
+                        },
+                        mes: action.payload,
+                        unReadCount: 0,
+                    });
                 }
             }
         },
@@ -217,28 +226,33 @@ const chatSlice = createSlice({
         },
         setWsStatus: (state, action: PayloadAction<SocketStatus>) => {
             state.wsStatus = action.payload;
+        },
+        resetStatusChat: (state) => {
+            state.error = null;
+            state.isLoading = false;
+            state.isLoadingList = false;
         }
     }
 })
 
-function mergeChatData(current: ChatMess[], incoming: ChatMess[]): {
+function mergeChatData(current: ChatMess[], incoming: ChatMess[], room: boolean): {
     merged: ChatMess[];
     hasMore: boolean;
 } {
     if (incoming.length === 0) {
         return { merged: current, hasMore: false };
     }
-
     const existingIds = new Set(current.map((m) => m.id));
     const olderMessages = incoming.filter((m) => m.id == null || !existingIds.has(m.id));
-
     return {
-        merged: [...current, ...olderMessages],
+        merged: room
+            ? [...olderMessages, ...current]   // room: tin cũ lên đầu
+            : [...current, ...olderMessages],  // 1-1: tin cũ xuống cuối
         hasMore: incoming.length >= 50,
     };
 }
 
 
-export const { setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom, setError, setPage, setLoadingList, setWsStatus } = chatSlice.actions;
+export const { resetStatusChat, setUsers, selectChat, setPeopleMessage, isRoomChat, setRoomMessage, addOwnerMessage, getNewMessage, setHighlightId, setHighlightKeyWords, setOnline, removeRoom, setAccountExists, setJoinRoom, setCreateRoom, setError, setPage, setLoadingList, setWsStatus } = chatSlice.actions;
 export default chatSlice.reducer;
 

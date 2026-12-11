@@ -47,6 +47,8 @@ export function ChatSocketHandle(dispatch: AppDispatch) {
         chatSocket.on(wssEvent.CHECK_USER_EXITS, (msg) => {
             if (msg.status === "success") {
                 dispatch(setAccountExists(msg.data?.status));
+            } else {
+                dispatch(setAccountExists(false));
             }
 
         }),

@@ -21,7 +21,7 @@ export default function Chat() {
     const [showModal, setShowModal] = useState(false);
 
     const view = isRoom
-        ? { title: chatRoom?.name, messages: [...chatRoom?.chatData ?? []].reverse(), countNumber: chatRoom?.userList.length }
+        ? { title: chatRoom?.name, messages: chatRoom?.chatData ?? [], countNumber: chatRoom?.userList.length }
         : { title: selectedUser, messages: [...chatMess ?? []].reverse() };
 
     useEffect(() => {

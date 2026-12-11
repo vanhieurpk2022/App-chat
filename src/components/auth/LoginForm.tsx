@@ -6,7 +6,7 @@ import { ROUTES } from "../../routes/route";
 import { authService } from "../../services/authService";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
-import { loginStarted, setStatus } from "../../store/authSlice";
+import { loginStarted, resetStatus, setStatus } from "../../store/authSlice";
 
 export default function LoginForm() {
     const [userName, setUserName] = useState<string>("");
@@ -29,6 +29,7 @@ export default function LoginForm() {
             navigate(ROUTES.CHAT, { replace: true });
         }
     }, [user, navigate]);
+
     return <>
         <div className="container vh-100 d-flex justify-content-center flex-column align-items-center mt-auto">
             <div className="p-3" style={{ width: "100%", maxWidth: "400px" }}>
@@ -59,7 +60,7 @@ export default function LoginForm() {
                 </div>
                 <div className="text-center small text-danger mb-2 ">
                     {wsStatus === "error" || wsStatus === "disconnected"
-                        ? "Đã có lỗi xảy ra, vui lòng thử lại."
+                        ? "Đã có lỗi xảy ra, vui lòng thử lại sau."
                         : status === "error"
                             ? error
                             : ""}
@@ -80,7 +81,7 @@ export default function LoginForm() {
                         <span>Đăng nhập</span>
                     </button>
                 </div>
-                <div className="text-center mt-2">Chưa có tài khoản? <Link to={ROUTES.REGISTER} className="text-decoration-none">Đăng kí</Link></div>
+                <div className="text-center mt-2">Chưa có tài khoản? <Link to={ROUTES.REGISTER} onClick={() => dispatch(resetStatus())} className="text-decoration-none">Đăng kí</Link></div>
             </div >
 
         </div >

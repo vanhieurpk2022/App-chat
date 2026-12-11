@@ -1,6 +1,6 @@
 import './App.css';
 
-import { Routes, Route } from 'react-router';
+import { Routes, Route, Navigate } from 'react-router';
 
 import Chat from './layout/Chat';
 import { Toaster } from "sonner";
@@ -27,13 +27,14 @@ function App() {
         <div id="app-container">
             <Toaster position="top-right" richColors />
             <Routes>
+                <Route path="/" element={<Navigate to={ROUTES.CHAT} replace />} />
                 <Route element={<ProtectedRoute />} >
                     <Route path={ROUTES.CHAT} element={<Chat />} />
                 </Route>
+
                 <Route path={ROUTES.LOGIN} element={<LoginForm />} />
-
                 <Route path={ROUTES.REGISTER} element={<RegisterForm />} />
-
+                <Route path="*" element={<Navigate to={ROUTES.CHAT} replace />} />
             </Routes>
         </div>
     );

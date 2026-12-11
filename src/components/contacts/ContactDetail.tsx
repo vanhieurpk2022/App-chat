@@ -1,4 +1,3 @@
-
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {faEllipsis, faUserGroup, faComment, faPhone, faStar, faEnvelope, faBriefcase,
     faLocationDot, faPlus, faChevronRight, faPen } from '@fortawesome/free-solid-svg-icons';

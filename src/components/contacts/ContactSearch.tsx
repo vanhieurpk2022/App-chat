@@ -1,4 +1,3 @@
-
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch, faSliders } from '@fortawesome/free-solid-svg-icons';
 
@@ -22,10 +21,7 @@ export default function ContactSearch(
         <div className="contacts-toolbar">
             <div className="contacts-search">
                 <FontAwesomeIcon icon={faSearch} />
-                <input
-                    type="text"
-                    placeholder="Tìm theo tên, email hoặc bộ phận"
-                    value={search}
+                <input type="text" placeholder="Tìm theo tên, email hoặc bộ phận" value={search}
                     onChange={event => onSearchChange(event.target.value)}
                 />
             </div>

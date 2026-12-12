@@ -9,6 +9,7 @@ interface AuthState {
     error: string | null;
     isAuthenticated: boolean;
     isRegisterSuccess: boolean;
+    isReLogging: boolean;
 }
 
 const saved = loadSaved(AUTH_KEY) ?? {};
@@ -21,6 +22,7 @@ const initialState: AuthState = {
     error: null,
     isAuthenticated: false,
     isRegisterSuccess: false,
+    isReLogging: false,
 };
 
 const authSlice = createSlice({
@@ -56,6 +58,7 @@ const authSlice = createSlice({
         reLoginStarted: (state) => {
             state.status = "reconnecting";
             state.error = null;
+            state.isReLogging = true;
         },
         // refesh code
         reLoginSuccess: (state, action: PayloadAction<string>) => {
@@ -63,12 +66,14 @@ const authSlice = createSlice({
             state.status = "idle";
             state.error = null;
             state.isAuthenticated = true;
+            state.isReLogging = false;
         },
         reLoginFailed: (state) => {
             state.user = null;
             state.reLoginCode = null;
             state.pendingUser = null;
             state.error = null;
+            state.isReLogging = false;
         },
         setStatus: (state) => {
             state.error = null;
@@ -90,6 +95,9 @@ const authSlice = createSlice({
         resetStatus: (state) => {
             state.status = 'idle';
             state.error = null;
+
+        }, reLoginStopped: (state) => {
+            state.isReLogging = false;
         }
     }
 });
@@ -106,7 +114,7 @@ export const {
     registerStarted,
     registerSuccess,
     registerFailed,
-    resetStatus
+    resetStatus, reLoginStopped
 
 } = authSlice.actions;
 

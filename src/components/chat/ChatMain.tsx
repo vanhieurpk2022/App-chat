@@ -1,6 +1,6 @@
 import { CameraVideo, ChatDots, CircleFill, EmojiSmile, HandThumbsUpFill, LayoutSidebarReverse, Person, PlusLg, Search, Telephone } from "react-bootstrap-icons";
 import EmojiPicker, { type EmojiClickData } from "emoji-picker-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent } from "react";
 import type { ChatMess } from "../../model/Message";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
@@ -46,6 +46,8 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     useEffect(() => {
         isInitialScrollDoneRef.current = false;
         prevScrollHeightRef.current = null;
+        setSelectedFile([]);
+        setInputMessage("");
     }, [selectedUser])
 
     const handleScroll = () => {
@@ -98,10 +100,16 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     }, [selectedUser, isRoom]);
 
     const last = messages.at(-1);
-    // khi mình nhắn -> kéo scroll xuống max
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "instant" })
-    }, [last?.id])
+        if (!isInitialScrollDoneRef.current || prevScrollHeightRef.current !== null) return;
+
+        const isMyMessage = last?.name === user;
+
+        if (nearBottomRef.current || isMyMessage) {
+            bottomRef.current?.scrollIntoView({ behavior: "instant" });
+        }
+    }, [messages.length, last?.id, last?.mes, last?.name, user]);
+
 
     // highlight
     useEffect(() => {
@@ -193,6 +201,18 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
     const removeFile = (index: number) => {
         setSelectedFile((prev) => prev.filter((_, i) => i !== index));
     }
+
+    // Handle onPaste
+    const handleOnPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+        const files = Array.from(e.clipboardData.files);
+        if (files.length === 0) return;
+
+        e.preventDefault();
+        if (loading) return;
+
+        setSelectedFile((prev) => [...prev, ...files].slice(0, MAX_FILE))
+    }
+
 
 
     return (
@@ -378,7 +398,7 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                         :
                         <PlusLg className="position-absolute start-0 top-50 translate-middle-y ms-3" style={{ cursor: "pointer" }} size={24} onClick={() => fileInputRef.current?.click()} />
                     }
-                    <input value={inputMessage} onKeyDown={keyhandleMessage} onChange={(e) => setInputMessage(e.target.value)} className="form-control form-control-lg shadow" style={{ paddingLeft: "56px", paddingRight: "96px", fontSize: "16px" }} placeholder="Aa" />
+                    <input value={inputMessage} onPaste={handleOnPaste} onKeyDown={keyhandleMessage} onChange={(e) => setInputMessage(e.target.value)} className="form-control form-control-lg shadow" style={{ paddingLeft: "56px", paddingRight: "96px", fontSize: "16px" }} placeholder="Aa" />
 
                     {/* Icon phải */}
                     <div className="position-absolute end-0 top-50 translate-middle-y gap-2 me-3 d-flex align-items-center">

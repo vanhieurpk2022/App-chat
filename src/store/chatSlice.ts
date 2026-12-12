@@ -42,7 +42,6 @@ const initialState: ChatTemp = {
     isLoadingList: false,
     wsStatus: "connecting" as SocketStatus,
 
-
 }
 
 
@@ -164,7 +163,7 @@ const chatSlice = createSlice({
         // bản thân gửi tin nhắn đi
         // đẩy việc thêm createdAt lên
         addOwnerMessage: (state, action: PayloadAction<ChatMess>) => {
-            if (state.isRoom) state.chatRoom?.chatData.push(action.payload);
+            if (state.isRoom) state.chatRoom?.chatData.unshift(action.payload);
             else state.chatMess.unshift(action.payload);
 
             if (state.selectedUser) {
@@ -246,7 +245,7 @@ function mergeChatData(current: ChatMess[], incoming: ChatMess[], room: boolean)
     const olderMessages = incoming.filter((m) => m.id == null || !existingIds.has(m.id));
     return {
         merged: room
-            ? [...olderMessages, ...current]   // room: tin cũ lên đầu
+            ? [...current, ...olderMessages]   // room: tin cũ lên đầu
             : [...current, ...olderMessages],  // 1-1: tin cũ xuống cuối
         hasMore: incoming.length >= 50,
     };

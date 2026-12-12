@@ -9,33 +9,39 @@ import RegisterForm from './components/auth/RegisterForm';
 import { ROUTES } from './routes/route';
 import ProtectedRoute from './components/auth/ProctedRoute';
 import { useDispatch, useSelector } from 'react-redux';
-import type { RootState } from './store/store';
+import { type RootState } from './store/store';
 import { useEffect } from 'react';
 import { resetStatus } from './store/authSlice';
 import { resetStatusChat } from './store/chatSlice';
 import { chatSocket } from './wss/ChatWebSocket';
+import { useReLoginSpinner } from './hook/useReLoginSpinner';
 
 function App() {
     const dispatch = useDispatch();
+    const isReLogging = useReLoginSpinner();
     const { wsStatus } = useSelector((s: RootState) => s.chat)
+
     useEffect(() => {
-        let reconnectTimer: ReturnType<typeof setTimeout>;
+        if (wsStatus !== "disconnected" && wsStatus !== "error") return;
 
-        if (wsStatus === "disconnected" || wsStatus === "error") {
-            dispatch(resetStatus());
-            dispatch(resetStatusChat());
+        dispatch(resetStatus());
+        dispatch(resetStatusChat());
 
-            reconnectTimer = setTimeout(() => {
-                chatSocket.connect();
-            }, 15000);
-        }
+        const reconnectTimer = setTimeout(() => {
+            chatSocket.connect().catch((e) => console.error("Kết nối lại thất bại:", e));
+        }, 15000);
 
-        return () => {
-            if (reconnectTimer) {
-                clearTimeout(reconnectTimer);
-            }
-        };
+        return () => clearTimeout(reconnectTimer);
     }, [wsStatus, dispatch]);
+
+    if (isReLogging) {
+        return (
+            <div className="vh-100 d-flex flex-column justify-content-center align-items-center">
+                <div className="spinner-border text-primary" role="status" />
+                <div className="mt-3">Đang đăng nhập lại...</div>
+            </div>
+        );
+    }
 
     return (
         <div id="app-container">

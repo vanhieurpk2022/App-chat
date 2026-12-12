@@ -42,7 +42,6 @@ const initialState: ChatTemp = {
     isLoadingList: false,
     wsStatus: "connecting" as SocketStatus,
 
-
 }
 
 

@@ -13,7 +13,13 @@ export function AuthSocketHandler(dispatch: AppDispatch) {
             }
         }),
 
-        chatSocket.on(wssEvent.LOGOUT, () => {
+        chatSocket.on(wssEvent.LOGOUT, (msg) => {
+            if (msg.status === "success") {
+                setTimeout(() => {
+                    chatSocket.connect().catch((e) => console.error("Kết nối lại thất bại:", e));
+                }, 1000);
+
+            }
         }),
 
         chatSocket.on(wssEvent.REGISTER, (msg) => {

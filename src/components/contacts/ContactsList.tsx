@@ -53,27 +53,17 @@ export default function ContactsList(
                 </span>
 
                 <div>
-                    <button
-                        disabled={currentPage === 1}
-                        onClick={() => onPageChange(currentPage - 1)}
-                    >
+                    <button disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)}>
                         <FontAwesomeIcon icon={faChevronLeft} />
                     </button>
 
                     {Array.from({ length: totalPages }, (_, index) => index + 1).map(page => (
-                        <button
-                            key={page}
-                            className={currentPage === page ? 'current-page' : ''}
-                            onClick={() => onPageChange(page)}
-                        >
+                        <button key={page} className={currentPage === page ? 'current-page' : ''} onClick={() => onPageChange(page)}>
                             {page}
                         </button>
                     ))}
 
-                    <button
-                        disabled={currentPage === totalPages}
-                        onClick={() => onPageChange(currentPage + 1)}
-                    >
+                    <button disabled={currentPage === totalPages} onClick={() => onPageChange(currentPage + 1)}>
                         <FontAwesomeIcon icon={faChevronRight} />
                     </button>
                 </div>

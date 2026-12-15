@@ -1,4 +1,4 @@
-import { CameraVideo, ChatDots, CircleFill, EmojiSmile, HandThumbsUpFill, LayoutSidebarReverse, Person, PlusLg, Search, Telephone } from "react-bootstrap-icons";
+import { ChatDots, CircleFill, EmojiSmile, HandThumbsUpFill, LayoutSidebarReverse, Person, PlusLg, Search } from "react-bootstrap-icons";
 import EmojiPicker, { type EmojiClickData } from "emoji-picker-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent } from "react";
 import type { ChatMess } from "../../model/Message";

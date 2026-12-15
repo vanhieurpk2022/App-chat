@@ -1,5 +1,5 @@
 const EMOJI_ONLY = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200D|\uFE0F|\s)+$/u;
-const CLOUDINARY_PREFIX = /^https:\/\/res\.cloudinary\.com(\/|$)/i;
+export const CLOUDINARY_PREFIX = /^https:\/\/res\.cloudinary\.com(\/|$)/i;
 
 export function encodeEmoji(text: string): string {
     return text.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, (char) => {
@@ -54,7 +54,7 @@ export const isUrl = (text: string): boolean => {
 
 export const metadataFile = (link: string) => {
     if (!link) return;
-    const [hash] = link.trim().split("#");
+    const [, hash] = link.trim().split("#");
     const params = new URLSearchParams(hash);
     const fileName = params.get("name");
     const bytes = Number(params.get("size") ?? 0);

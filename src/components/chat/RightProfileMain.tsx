@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CaretDownFill, FileEarmarkText, Link45deg } from "react-bootstrap-icons";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
-import { isFile, metadataFile } from "../../model/EncodingEmoji";
+import { CLOUDINARY_PREFIX, isFile, metadataFile } from "../../model/EncodingEmoji";
 import type { ChatMess } from "../../model/Message";
 import * as linkify from "linkifyjs";
 import { formatTime } from "../../model/formatTime";
@@ -15,6 +15,8 @@ const caretStyle = (open: boolean) => ({
 
 const titleClass = "flex-grow-1 mb-0 fs-6 fw-semibold";
 
+
+
 export default function RightProfileMain() {
     const { isRoom, chatMess, chatRoom } = useSelector((root: RootState) => root.chat);
     const [showImage, setShowImage] = useState(false);
@@ -26,7 +28,23 @@ export default function RightProfileMain() {
     const [imageFilter, fileFilter] = ["img", "file"].map((type) =>
         define.filter((mess) => isFile(mess.mes) === type).slice(0, 3)
     );
-    const otherLink = define.filter((item) => !isFile(item.mes)).flatMap((item) => linkify.find(item.mes, "url").map((link) => link.value)).slice(0, 3);
+    const otherLink = Array.from(
+        new Set(
+            define
+                .flatMap((item) => linkify.find(item.mes, "url").map((link) => link.value))
+                .filter((url) => !CLOUDINARY_PREFIX.test(url))
+        )
+    ).slice(0, 3);
+
+    const getHostname = (raw: string): string => {
+        try {
+            return new URL(raw).hostname || raw;
+        } catch {
+            return raw
+                .replace(/^[a-z][a-z\d+.-]*:\/\//i, "")
+                .split(/[/?#]/)[0];
+        }
+    };
 
     return (
         <div className="d-flex gap-3 mt-3 flex-column">
@@ -129,8 +147,8 @@ export default function RightProfileMain() {
 
                                             </div>
                                             <div className="d-flex flex-column" style={{ minWidth: 0 }}>
-                                                <span className="text-truncate">{item}</span>
-                                                <span className="text-truncate text-primary">{new URL(item).hostname}</span>
+                                                <span className="text-truncate">{getHostname(item)}</span>
+                                                <span className="text-truncate text-primary">{item}</span>
                                             </div>
                                         </a>
                                     )

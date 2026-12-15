@@ -30,3 +30,10 @@ export function formatTime(time?: string): string {
 
 // giờ trong bong bóng tin nhắn
 export const formatClock = (time?: string) => parse(time)?.format("HH:mm") ?? "";
+
+export const formatDateLabel = (date: string | Date) => {
+    const d = dayjs(date);
+    if (d.isSame(dayjs(), "day")) return "Hôm nay";
+    if (d.isSame(dayjs().subtract(1, "day"), "day")) return "Hôm qua";
+    return d.format("DD/MM/YYYY");
+};

@@ -96,7 +96,7 @@ export default function RightProfileMain() {
                         <>
                             <div className="d-flex flex-column gap-2 px-3">
                                 {fileFilter?.map((item) => {
-                                    const meta = metadataFile(item.mes);
+                                    const { fileName, sizeText } = metadataFile(item.mes);
                                     return (
                                         <a key={item.id} href={item.mes} rel="noreferrer" className="rounded-3 file-thumb text-reset text-decoration-none d-flex flex-row align-items-center gap-3  p-2">
 
@@ -104,8 +104,8 @@ export default function RightProfileMain() {
                                                 <FileEarmarkText size={28} />
                                             </div>
                                             <div className="d-flex flex-column " style={{ minWidth: 0 }}>
-                                                <span className="text-truncate">{meta?.fileName}</span>
-                                                <span className="small text-secondary">{meta?.sizeText} </span>
+                                                <span className="text-truncate">{fileName}</span>
+                                                <span className="small text-secondary">{sizeText} </span>
                                             </div>
 
                                             <span className="flex-grow-1 text-end small ">{formatTime(item.createAt)}</span>

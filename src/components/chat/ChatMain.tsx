@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
 import { chatService } from "../../services/chatService";
 import { addOwnerMessage, setPage } from "../../store/chatSlice";
-import { formatClock, formatTime, nowString } from "../../model/formatTime";
+import { formatClock, formatDateLabel, formatTime, nowString } from "../../model/formatTime";
 import { decodeEmoji, encodeEmoji, isEmojiOnly } from "../../model/EncodingEmoji";
 import FilePreviewItem from "../utils/FilePreviewItem";
 import { cloudinaryService } from "../../services/cloudinaryService";
@@ -14,6 +14,7 @@ import send from "../../assets/send.svg"
 import userImg from "../../assets/User.svg"
 import { userService } from "../../services/userService"
 import MessageContent from "../utils/MessageContent";
+import dayjs from "dayjs";
 
 interface ChatMainProps {
     title?: string | null;
@@ -255,14 +256,14 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                     </div>
                 </div>
                 <div className="d-flex align-items-center gap-3 ms-auto me-3">
-                    <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center p-2 rounded-3"
+                    {/* <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center p-2 rounded-3"
                         style={{ cursor: "pointer" }}>
                         <Telephone size={24} />
                     </button>
                     <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center p-2 rounded-3"
                         style={{ cursor: "pointer" }}>
                         <CameraVideo size={24} />
-                    </button>
+                    </button> */}
                     <button className="btn-profile btn border-0 d-inline-flex align-items-center justify-content-center p-2 rounded-3"
                         onClick={onSearch}
                         style={{ cursor: "pointer" }}>
@@ -302,6 +303,8 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                         const isLastOfGroup = !next || next.name !== mess.name;  // cuối cụm
                         const mt = isFirstOfGroup ? "mt-3" : "mt-1";             // tin cùng cụm sát nhau hơn
                         const time = formatClock(mess.createAt);
+                        const showBadge = !prev || !dayjs(prev.createAt).isSame(dayjs(mess.createAt), "day");
+
 
                         const text = decodeEmoji(mess.mes);
                         const emoijOnly = isEmojiOnly(text);
@@ -311,49 +314,61 @@ export default function ChatMain({ onShow, isShow, messages, title, isRoom, coun
                         }
                         const isHighlight = highlightId === mess.id;
 
-                        if (mess.name === user) {
-                            return (
-                                <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-column align-items-end me-3 ${mt} `}>
-                                    <div className={` bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ color: "#253652", maxWidth: "calc(60% - 48px)" }}>
-                                        <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
-                                    </div>
-                                    {mess.flag === 1 ? <span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
-                                        Xảy ra lỗi
-                                    </span> : error !== null ? (<span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
-                                        Xảy ra lỗi
-                                    </span>) : (isLastOfGroup && (
-                                        <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
-                                    ))}
 
-                                </div>
-                            );
-                        }
                         return (
-                            <div key={mess.id} id={`msg-${mess.id}`} className={`d-flex flex-row gap-4 ms-3 ${mt} `}>
-                                <div className=" rounded-circle overflow-hidden mt-auto flex-shrink-0" style={{ height: 32, width: 32 }}>
-                                    {isLastOfGroup && (
-                                        <img src={userImg} alt="" width="100%" height="100%" style={{ objectFit: "cover" }} />
-                                    )}
-                                </div>
-
-                                <div style={{ maxWidth: "calc(60% - 48px)" }}>
-                                    <div className="border bg-white shadow px-3 py-2 rounded-3">
-                                        {isRoom && isFirstOfGroup && (
-                                            <>
-                                                <small className="text-secondary">{mess.name}</small>
-                                                <br />
-                                            </>
-                                        )}
-                                        <span className={`text-break ${emoijOnly ? "fs-3" : ""}`}>
-                                            <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} /></span>
+                            <div key={mess.id}>
+                                {showBadge && (
+                                    <div className="d-flex justify-content-center my-3">
+                                        <span
+                                            className="badge rounded-pill text-white fw-medium px-3 py-1"
+                                            style={{ backgroundColor: "rgba(156, 163, 175, 0.7)" }}
+                                        >
+                                            {formatDateLabel(mess.createAt ?? "")}
+                                        </span>
                                     </div>
-                                    {isLastOfGroup && (
-                                        <div className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</div>
-                                    )}
-                                </div>
-                            </div>
-                        );
+                                )}
+                                {mess.name === user ?
+                                    <div id={`msg-${mess.id}`} className={`d-flex flex-column align-items-end me-3 ${mt} `}>
+                                        <div className={` bg-primary-subtle shadow px-3 py-2 rounded-3 text-break ${emoijOnly ? "fs-3" : ""} `} style={{ color: "#253652", maxWidth: "calc(60% - 48px)" }}>
+                                            <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} />
+                                        </div>
+                                        {mess.flag === 1 ? <span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
+                                            Xảy ra lỗi
+                                        </span> : error !== null ? (<span className=" text-danger mt-1" style={{ fontSize: "0.75rem" }}>
+                                            Xảy ra lỗi
+                                        </span>) : (isLastOfGroup && (
+                                            <span className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</span>
+                                        ))}
 
+                                    </div>
+                                    :
+                                    <div id={`msg-${mess.id}`} className={`d-flex flex-row gap-4 ms-3 ${mt} `}>
+                                        <div className=" rounded-circle overflow-hidden mt-auto flex-shrink-0" style={{ height: 32, width: 32 }}>
+                                            {isLastOfGroup && (
+                                                <img src={userImg} alt="" width="100%" height="100%" style={{ objectFit: "cover" }} />
+                                            )}
+                                        </div>
+
+                                        <div style={{ maxWidth: "calc(60% - 48px)" }}>
+                                            <div className="border bg-white shadow px-3 py-2 rounded-3">
+                                                {isRoom && isFirstOfGroup && (
+                                                    <>
+                                                        <small className="text-secondary">{mess.name}</small>
+                                                        <br />
+                                                    </>
+                                                )}
+                                                <span className={`text-break ${emoijOnly ? "fs-3" : ""}`}>
+                                                    <MessageContent text={text} onLoad={scrollToBottom} keyword={isHighlight ? highlightKeyWord ?? "" : ""} /></span>
+                                            </div>
+                                            {isLastOfGroup && (
+                                                <div className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>{time}</div>
+                                            )}
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                        )
 
                     }) :
                         <div className="d-flex flex-column justify-content-center align-items-center flex-grow-1 text-secondary text-center px-4">

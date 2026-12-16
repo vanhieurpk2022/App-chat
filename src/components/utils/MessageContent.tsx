@@ -1,4 +1,4 @@
-import { FileEarmarkText } from "react-bootstrap-icons";
+import { FileEarmarkPlay, FileEarmarkText } from "react-bootstrap-icons";
 import Highlighter from "react-highlight-words";
 import { tokenize } from "linkifyjs";
 import { isFile } from "../../model/EncodingEmoji";
@@ -24,16 +24,33 @@ export default function MessageContent({ text, onLoad, keyword }: MessageContent
     if (checkFile === "file" || checkFile === "video") {
         const params = new URLSearchParams(hash);
         const fileName = params.get("name") || decodeURIComponent(cleanUrl.split("/").pop() ?? cleanUrl);
-        return (
-            <a href={text} target="_blank" rel="noreferrer" className="d-flex flex-column align-items-center gap-2 text-decoration-none">
-                <div className="d-flex flex-column align-items-center" style={{ width: 150 }}>
-                    <FileEarmarkText size={64} />
-                    <span className="small text-center text-truncate w-100" title={fileName}>
-                        {fileName}
-                    </span>
-                </div>
-            </a>
-        );
+
+        return (checkFile === "file" ? <a href={text} target="_blank" rel="noreferrer" className="d-flex flex-column align-items-center gap-2 text-decoration-none">
+            <div className="d-flex flex-column align-items-center" style={{ width: 150 }}>
+                <FileEarmarkText size={64} />
+                <span className="small text-center text-truncate w-100" title={fileName}>
+                    {fileName}
+                </span>
+            </div>
+        </a> : checkFile === "video" ?
+            <div className="card overflow-hidden rounded-3" style={{ width: 280, maxWidth: "100%" }}>
+                <video
+                    src={text}
+                    controls
+                    preload="metadata"
+                    className="w-100 bg-black"
+                    style={{ aspectRatio: "16 / 9" }}
+                />
+                <a href={text} target="_blank" rel="noreferrer"
+                    className="d-flex align-items-center gap-2 p-2 text-reset text-decoration-none">
+                    <FileEarmarkPlay size={24} className="flex-shrink-0" />
+                    <span className="small text-truncate flex-grow-1" title={fileName}>{fileName}</span>
+                </a>
+            </div>
+            :
+            ""
+        )
+
     }
 
     const renderHighlight = (content: string) => {

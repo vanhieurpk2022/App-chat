@@ -25,8 +25,8 @@ export default function RightProfileMain() {
 
     const define: ChatMess[] = (isRoom ? chatRoom?.chatData : chatMess) ?? [];
 
-    const [imageFilter, fileFilter] = ["img", "file"].map((type) =>
-        define.filter((mess) => isFile(mess.mes) === type).slice(0, 3)
+    const [imageFilter, fileFilter] = [["img", "video"], ["file"]].map((types) =>
+        define.filter((mess) => types.includes(isFile(mess.mes))).slice(0, 3)
     );
     const otherLink = Array.from(
         new Set(
@@ -61,13 +61,26 @@ export default function RightProfileMain() {
 
                         <div className="d-flex flex-row gap-2 justify-content-center px-3">
 
-                            {imageFilter?.map((item) =>
-                                <a target="_blank" href={item.mes} key={item.id} className="image-thumb text-reset text-decoration-none rounded-3 overflow-hidden border" style={{ height: "76px", width: "76px" }}>
-                                    <img src={item.mes} width="100%" height="100%" style={{ objectFit: "cover" }} alt="" />
-                                </a>
-                            )
+                            {imageFilter?.map((item) => {
+                                const isVideo = isFile(item.mes) === "video";
 
-                            }
+                                return (
+                                    <a
+                                        key={item.id}
+                                        href={item.mes}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="image-thumb text-reset text-decoration-none rounded-3 overflow-hidden border"
+                                        style={{ height: "76px", width: "76px" }}
+                                    >
+                                        {isVideo ? (
+                                            <video src={item.mes} muted preload="metadata" width="100%" height="100%" style={{ objectFit: "cover" }} />
+                                        ) : (
+                                            <img src={item.mes} alt="" width="100%" height="100%" style={{ objectFit: "cover" }} />
+                                        )}
+                                    </a>
+                                );
+                            })}
                         </div>
                         {/* <div className="px-3">
                             <button className="btn btn-rightProfile border-0 bg-secondary-subtle fw-medium rounded-3 w-100">Xem tất cả</button>
